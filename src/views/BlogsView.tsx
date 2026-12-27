@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
+import { allBlogs } from 'content-collections';
 import { ArrowRight, ArrowUpRight, Bookmark, Search } from 'lucide-react';
-import { ARTICLES, TOPIC_FILTERS, type TopicKey } from '../data/portfolioData';
+import { TOPIC_FILTERS, type TopicKey } from '../data/portfolioData';
 import { SmartWealthPreview } from '../components/SmartWealthPreview';
 import { usePortfolio } from '../context/PortfolioContext';
 
@@ -22,9 +23,16 @@ export function BlogsView({
 }: BlogsViewProps) {
   const { bookmarks } = usePortfolio();
 
+  const sortedBlogs = useMemo(() => {
+    return [...allBlogs].sort((a, b) => {
+      if (a.featured !== b.featured) return a.featured ? -1 : 1;
+      return b.date.localeCompare(a.date);
+    });
+  }, []);
+
   const filteredArticles = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return ARTICLES.filter((article) => {
+    return sortedBlogs.filter((article) => {
       const matchesTopic = activeTopic === 'all' || article.topics.includes(activeTopic);
       const matchesQuery =
         !q ||
@@ -35,7 +43,7 @@ export function BlogsView({
         article.topics.some((t) => t.includes(q));
       return matchesTopic && matchesQuery;
     });
-  }, [activeTopic, query]);
+  }, [sortedBlogs, activeTopic, query]);
 
   return (
     <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
@@ -73,11 +81,15 @@ export function BlogsView({
 
         {/* Filter Chips Row */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t theme-border">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter articles by topic">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Filter articles by topic"
+          >
             {TOPIC_FILTERS.map((topic) => {
               const selected = activeTopic === topic.key;
               const label =
-                topic.key === 'all' ? `${topic.label} (${ARTICLES.length})` : topic.label;
+                topic.key === 'all' ? `${topic.label} (${sortedBlogs.length})` : topic.label;
               return (
                 <button
                   key={topic.key}
@@ -96,7 +108,8 @@ export function BlogsView({
             })}
           </div>
           <span className="font-mono text-xs theme-muted tabular-nums">
-            Showing {filteredArticles.length} {filteredArticles.length === 1 ? 'article' : 'articles'}
+            Showing {filteredArticles.length}{' '}
+            {filteredArticles.length === 1 ? 'article' : 'articles'}
             {bookmarks.length > 0 ? ` · ${bookmarks.length} saved` : ''}
           </span>
         </div>

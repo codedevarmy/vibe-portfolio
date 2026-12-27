@@ -1,0 +1,40 @@
+---
+title: "Making Accessibility Part of Your Workflow from Day One"
+seoTitle: "Making Web Accessibility Part of Your Workflow — Abhijit Karmakar"
+seoDescription: "Practical takeaways from Global Accessibility Awareness Day (GAAD 2026) and integrating A11yInspect Pro into everyday React frontend QA."
+summary: "Notes from Global Accessibility Awareness Day (GAAD) and integrating A11yInspect Pro into frontend QA."
+kicker: "GAAD 2026 & A11Y"
+categoryLabel: "ACCESSIBILITY"
+topics:
+  - a11y
+date: "2026-05-21"
+draft: false
+readTime: "4 min read"
+views: 79
+featured: false
+stackTags:
+  - WCAG 2.2 AA
+  - ARIA Patterns
+  - A11yInspect Pro
+  - Keyboard Nav
+footerTags: "WCAG · a11y"
+author: "Abhijit Karmakar"
+hasSmartWealthPreview: false
+nextSlug: "promptwars-challenge-1"
+---
+
+## Shifting Left on Accessibility
+
+Treating accessibility as a pre-launch checklist almost always leads to rushed workarounds. After reviewing audit results with **A11yInspect Pro** during Global Accessibility Awareness Day (GAAD), I moved contrast, focus order, and semantic landmark checks directly into every pull request.
+
+## Three Habits That Catch 80% of Issues
+
+Most regressions across modern React applications come from a handful of recurring gaps rather than exotic edge cases.
+
+- Navigate every new flow using only `Tab`, `Shift+Tab`, `Enter`, `Space`, and `Escape` before opening a PR.
+- Ensure icon-only controls carry clear `aria-label` attributes and maintain at least **4.5:1** text contrast in both dark and light modes.
+- Respect `prefers-reduced-motion` globally so transitions stay calm for motion-sensitive users.
+
+<Callout title="Quick PR Gate">
+  Run an automated contrast and landmark check alongside TypeScript linting before merging any UI change. Fixing focus management during component authoring takes seconds instead of hours later.
+</Callout>

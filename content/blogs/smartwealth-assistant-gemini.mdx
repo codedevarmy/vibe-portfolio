@@ -1,0 +1,74 @@
+---
+title: "Intent-Driven Development: Building SmartWealth Assistant with Gemini 1.5"
+seoTitle: "Building SmartWealth Assistant with Gemini 1.5 — Abhijit Karmakar"
+seoDescription: "How I transitioned to Next.js API Routes for server-side key security and built a real-time conversational budget dashboard with Gemini 1.5 Flash, Tailwind v4, and shadcn/ui."
+summary: "How I transitioned to Next.js API Routes for server-side key security and built a real-time conversational budget dashboard using Tailwind v4 and shadcn/ui."
+kicker: "PROMPTWARS HACKATHON"
+categoryLabel: "FEATURED · GENERATIVE AI"
+topics:
+  - genai
+  - nextjs
+date: "2026-08-18"
+draft: false
+readTime: "5 min read"
+views: 128
+featured: true
+stackTags:
+  - Next.js App Router
+  - Gemini 1.5 Flash
+  - Tailwind CSS v4
+  - shadcn/ui
+footerTags: "Next.js · Gemini 1.5 Flash · shadcn/ui"
+author: "Abhijit Karmakar"
+repoUrl: "https://lnkd.in/gME-6QfF"
+repoLabel: "View GitHub"
+hasSmartWealthPreview: true
+nextSlug: "web-accessibility-day-one"
+---
+
+## Why conversational budgeting?
+
+Instead of forcing users through manual spreadsheet forms, I built **SmartWealth Assistant** for the PromptWars Virtual Hackathon by Hack2Skill to turn natural conversation into an actionable visual budget in real time.
+
+Users describe their monthly income, fixed obligations, recurring subscriptions, and savings goals in plain English. The assistant translates that intent directly into categorized allocations, runway estimates, and visual trend lines.
+
+## Tech Stack & Server-Side Security
+
+The application runs on Next.js (App Router) with Google Gemini API (`gemini-1.5-flash`) as the core reasoning engine. To ensure API keys are never exposed to the client, I transitioned the entire LLM pipeline into Next.js server-side API Routes.
+
+On the frontend, Tailwind CSS v4 paired with shadcn/ui gave me a consistent, accessible design system where changing semantic tokens updates every chart card and form control uniformly.
+
+```ts
+// app/api/budget/route.ts
+export async function POST(req: Request) {
+  const { income, expenses, goal } = await req.json();
+  const plan = await generateStructuredBudget({
+    model: 'gemini-1.5-flash',
+    income,
+    expenses,
+    goal,
+  });
+  return Response.json(plan);
+}
+```
+
+<Callout title="Architecture Principle">
+  Keep all provider credentials strictly on the server, validate every numeric field returned by the model with Zod before rendering charts, and derive light/dark palettes from centralized semantic tokens.
+</Callout>
+
+## Key Takeaways
+
+Pairing strict JSON output schemas with accessible UI components cut iteration time sharply during the hackathon while eliminating brittle string parsing on the client.
+
+- Keep all provider credentials exclusively inside server-side API routes.
+- Validate every model-generated numeric field before rendering charts or totals.
+- Centralize semantic color tokens so light/dark and palette themes stay legible.
+
+### Architecture Breakdown
+
+| Layer | Choice | Purpose |
+| :--- | :--- | :--- |
+| Framework | Next.js App Router | Server API routes & streaming UI |
+| Reasoning | Gemini 1.5 Flash | Structured budget generation |
+| Styling | Tailwind CSS v4 + shadcn/ui | Accessible themeable components |
+

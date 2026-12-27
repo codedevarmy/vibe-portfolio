@@ -1,27 +1,42 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { ARTICLES } from '../../data/portfolioData';
+import { allBlogs } from 'content-collections';
 import { BlogDetailView } from '../../views/BlogDetailView';
 
 export const Route = createFileRoute('/blogs/$slug')({
   loader: ({ params }) => {
-    const article = ARTICLES.find((a) => a.slug === params.slug);
+    const article = allBlogs.find((a) => a.slug === params.slug);
     if (!article) {
       throw notFound();
     }
     return article;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
-          ? `${loaderData.title} — Abhijit Karmakar`
-          : 'Article — Abhijit Karmakar',
-      },
-      ...(loaderData
-        ? [{ name: 'description', content: loaderData.summary }]
-        : []),
-    ],
-  }),
+  head: ({ loaderData }) => {
+    if (!loaderData) {
+      return {
+        meta: [{ title: 'Article — Abhijit Karmakar' }],
+      };
+    }
+
+    return {
+      meta: [
+        { title: loaderData.seoTitle },
+        { name: 'description', content: loaderData.seoDescription },
+        { name: 'author', content: loaderData.author },
+        { property: 'og:title', content: loaderData.seoTitle },
+        { property: 'og:description', content: loaderData.seoDescription },
+        { property: 'og:type', content: 'article' },
+        { property: 'article:published_time', content: loaderData.date },
+        { property: 'article:modified_time', content: loaderData.lastModified },
+        { property: 'article:author', content: loaderData.author },
+        ...(loaderData.ogImage
+          ? [{ property: 'og:image', content: loaderData.ogImage }]
+          : []),
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: loaderData.seoTitle },
+        { name: 'twitter:description', content: loaderData.seoDescription },
+      ],
+    };
+  },
   notFoundComponent: ArticleNotFound,
   component: BlogDetailRouteComponent,
 });

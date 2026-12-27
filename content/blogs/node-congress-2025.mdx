@@ -1,0 +1,36 @@
+---
+title: "Node Congress 2025: Modern JS Backends & Runtimes"
+seoTitle: "Node Congress 2025: Modern JS Backends — Abhijit Karmakar"
+seoDescription: "Key engineering takeaways on Node.js, Deno, Hono, Cloudflare Workers, and AWS Cloud backend scaling from Node Congress 2025."
+summary: "Key takeaways on Node.js, Deno, Cloudflare Workers, and AWS Cloud backend scaling."
+kicker: "NODE CONGRESS 2025"
+categoryLabel: "BACKEND"
+topics:
+  - backend
+date: "2025-04-17"
+draft: false
+readTime: "6 min read"
+views: 268
+featured: false
+stackTags:
+  - Node.js
+  - Hono
+  - Deno
+  - Cloudflare Workers
+footerTags: "Node.js · Deno"
+author: "Abhijit Karmakar"
+hasSmartWealthPreview: false
+nextSlug: "cloudinary-fundamentals"
+---
+
+## Choosing the Right Runtime for the Workload
+
+The standout theme at **Node Congress 2025** was pragmatic runtime diversity. Traditional long-running Node.js services still excel for heavy database pooling and background workers, while edge runtimes paired with Hono shine for ultra-low-latency API gateways.
+
+## TypeScript-First API Architecture
+
+Across my own Express + TypeScript boilerplates using Prisma and Drizzle ORM, strict request validation and thin route handlers have proven far more maintainable than coupling business rules directly to framework middleware.
+
+- Keep transport concerns (HTTP status, headers, parsing) in route handlers.
+- Push business logic into typed, framework-agnostic service modules.
+- Benchmark cold starts and database latency before adopting edge runtimes for stateful APIs.

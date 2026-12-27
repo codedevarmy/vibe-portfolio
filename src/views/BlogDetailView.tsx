@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { allBlogs, type Blog } from 'content-collections';
+import { MDXContent } from '@content-collections/mdx/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,23 +11,27 @@ import {
   Share2,
 } from 'lucide-react';
 import { Avatar } from '../components/Avatar';
+import { mdxComponents } from '../components/MdxComponents';
 import { SmartWealthPreview } from '../components/SmartWealthPreview';
-import { ARTICLES, PROFILE, type Article } from '../data/portfolioData';
 import { usePortfolio } from '../context/PortfolioContext';
 
 interface BlogDetailViewProps {
-  article: Article;
+  article: Blog;
 }
 
 export function BlogDetailView({ article }: BlogDetailViewProps) {
   const { bookmarks, toggleBookmark } = usePortfolio();
   const [linkCopied, setLinkCopied] = useState(false);
 
-  const nextArticle = ARTICLES.find((a) => a.slug === article.nextSlug) ?? ARTICLES[1];
+  const nextArticle =
+    allBlogs.find((a) => a.slug === article.nextSlug) ??
+    allBlogs.find((a) => a.slug !== article.slug) ??
+    article;
+
   const isSaved = bookmarks.includes(article.slug);
 
   const handleCopyLink = () => {
-    const shareUrl = `${window.location.origin}/blogs/${article.slug}`;
+    const shareUrl = `${window.location.origin}${article.canonicalPath}`;
     const fallbackCopy = () => {
       const ta = document.createElement('textarea');
       ta.value = shareUrl;
@@ -77,11 +83,14 @@ export function BlogDetailView({ article }: BlogDetailViewProps) {
 
             <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b theme-border">
               <div className="flex items-center gap-3">
-                <Avatar className="w-10 h-10 rounded-full" alt={PROFILE.name} />
+                <Avatar className="w-10 h-10 rounded-full" alt={article.author} />
                 <div>
-                  <p className="font-label text-sm font-semibold">{PROFILE.name}</p>
+                  <p className="font-label text-sm font-semibold">{article.author}</p>
                   <p className="font-mono text-xs theme-muted tabular-nums">
-                    {article.readTime} · {article.views} impressions · {article.date}
+                    {article.readTime} · {article.views} impressions · {article.formattedDate}
+                    {article.lastModifiedFormatted !== article.formattedDate
+                      ? ` · Updated ${article.lastModifiedFormatted}`
+                      : ''}
                   </p>
                 </div>
               </div>
@@ -129,36 +138,9 @@ export function BlogDetailView({ article }: BlogDetailViewProps) {
 
           {article.hasSmartWealthPreview && <SmartWealthPreview />}
 
-          <div className="flex flex-col gap-5 max-w-prose">
-            {article.sections.map((section) => (
-              <section key={section.heading} className="flex flex-col gap-3">
-                <h2 className="font-display text-[22px] leading-[28px] font-semibold pt-2">
-                  {section.heading}
-                </h2>
-                {section.paragraphs.map((p, idx) => (
-                  <p key={idx} className="font-body text-base leading-6 theme-muted text-pretty">
-                    {p}
-                  </p>
-                ))}
-                {section.bullets && (
-                  <ul className="list-disc pl-5 flex flex-col gap-1.5 font-body text-base leading-6 theme-muted">
-                    {section.bullets.map((bullet) => (
-                      <li key={bullet}>{bullet}</li>
-                    ))}
-                  </ul>
-                )}
-                {section.codeSnippet && (
-                  <div className="rounded-xl border theme-border theme-surface overflow-hidden mt-1">
-                    <div className="px-4 py-2 border-b theme-border font-mono text-xs theme-muted">
-                      {section.codeSnippet.label}
-                    </div>
-                    <pre className="p-4 overflow-x-auto font-mono text-xs sm:text-[13px] leading-relaxed">
-                      <code>{section.codeSnippet.code}</code>
-                    </pre>
-                  </div>
-                )}
-              </section>
-            ))}
+          {/* Freeform MDX Content Body styled with @tailwindcss/typography */}
+          <div className="prose prose-portfolio max-w-prose">
+            <MDXContent code={article.mdx} components={mdxComponents} />
           </div>
         </article>
 

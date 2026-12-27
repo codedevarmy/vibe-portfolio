@@ -20,7 +20,21 @@ export const Route = createFileRoute('/blogs/')({
     return { topic, q };
   },
   head: () => ({
-    meta: [{ title: 'Blogs & Writing — Abhijit Karmakar' }],
+    meta: [
+      { title: 'Blogs & Writing — Abhijit Karmakar' },
+      {
+        name: 'description',
+        content:
+          'Technical write-ups on Next.js App Router, Generative AI, web accessibility, and full-stack architecture.',
+      },
+      { property: 'og:title', content: 'Blogs & Writing — Abhijit Karmakar' },
+      {
+        property: 'og:description',
+        content:
+          'Technical write-ups on Next.js App Router, Generative AI, web accessibility, and full-stack architecture.',
+      },
+      { property: 'og:type', content: 'website' },
+    ],
   }),
   component: BlogsRouteComponent,
 });
