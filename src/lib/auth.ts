@@ -11,7 +11,7 @@ const baseURL =
 const secret =
   process.env.BETTER_AUTH_SECRET || crypto.randomBytes(32).toString('hex');
 
-const isHttps = baseURL.startsWith('https://');
+// const isHttps = baseURL.startsWith('https://');
 
 const trustedOrigins = Array.from(
   new Set(
@@ -32,24 +32,24 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    disableSignUp: true,
     minPasswordLength: 8,
   },
   trustedOrigins,
-  advanced: {
-    useSecureCookies: isHttps,
-    defaultCookieAttributes: isHttps
-      ? {
-          httpOnly: true,
-          sameSite: 'none',
-          secure: true,
-          partitioned: true,
-        }
-      : {
-          httpOnly: true,
-          sameSite: 'lax',
-        },
-  },
+  // Temporarily commented out for embedded HTTPS preview iframe testing.
+  // advanced: {
+  //   useSecureCookies: isHttps,
+  //   defaultCookieAttributes: isHttps
+  //     ? {
+  //         httpOnly: true,
+  //         sameSite: 'none',
+  //         secure: true,
+  //         partitioned: true,
+  //       }
+  //     : {
+  //         httpOnly: true,
+  //         sameSite: 'lax',
+  //       },
+  // },
   // Must remain last so TanStack Start attaches Set-Cookie headers correctly.
   plugins: [tanstackStartCookies()],
 });
