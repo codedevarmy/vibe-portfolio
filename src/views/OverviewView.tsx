@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import {
   ArrowUpRight,
   Atom,
@@ -34,11 +35,6 @@ import { Avatar } from '../components/Avatar';
 import { BlueskyIcon, GitHubIcon, LinkedInIcon, XBrandIcon } from '../components/BrandIcons';
 import { SmartWealthPreview } from '../components/SmartWealthPreview';
 import { EXPERIENCE, PROFILE, REPOS, SERVICES, TECH_STACK } from '../data/portfolioData';
-import type { RouteView } from '../components/Header';
-
-interface OverviewViewProps {
-  onNavigate: (view: RouteView, slug?: string) => void;
-}
 
 function renderTechIcon(iconKey: string, accentClass: string) {
   const cls = `w-3.5 h-3.5 shrink-0 ${accentClass}`;
@@ -77,7 +73,7 @@ function renderTechIcon(iconKey: string, accentClass: string) {
   }
 }
 
-export function OverviewView({ onNavigate }: OverviewViewProps) {
+export function OverviewView() {
   return (
     <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -224,13 +220,13 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                     PROMPTWARS HACKATHON · HACK2SKILL
                   </span>
                   <h3 className="font-display text-[22px] leading-[28px] font-semibold mt-1">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('detail', 'smartwealth-assistant-gemini')}
-                      className="text-left hover:underline cursor-pointer"
+                    <Link
+                      to="/blogs/$slug"
+                      params={{ slug: 'smartwealth-assistant-gemini' }}
+                      className="hover:underline"
                     >
                       SmartWealth Assistant
-                    </button>
+                    </Link>
                   </h3>
                 </div>
                 <span className="px-2.5 py-1 rounded-full theme-card-elevated border theme-border font-mono text-xs theme-primary-text whitespace-nowrap shrink-0">
@@ -238,14 +234,14 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                 </span>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('detail', 'smartwealth-assistant-gemini')}
-                className="w-full text-left cursor-pointer rounded-md focus-visible:outline-2"
+              <Link
+                to="/blogs/$slug"
+                params={{ slug: 'smartwealth-assistant-gemini' }}
+                className="block w-full rounded-md focus-visible:outline-2"
                 aria-label="Open SmartWealth Assistant case study"
               >
                 <SmartWealthPreview />
-              </button>
+              </Link>
 
               <p className="font-body text-sm leading-[21px] theme-muted text-pretty">
                 Dynamic AI-powered financial advisor analyzing income, expenses, and goals into
@@ -266,13 +262,13 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                 ))}
               </div>
               <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('detail', 'smartwealth-assistant-gemini')}
-                  className="font-label text-sm font-semibold theme-secondary-text hover:underline whitespace-nowrap cursor-pointer"
+                <Link
+                  to="/blogs/$slug"
+                  params={{ slug: 'smartwealth-assistant-gemini' }}
+                  className="font-label text-sm font-semibold theme-secondary-text hover:underline whitespace-nowrap"
                 >
                   Case Study
-                </button>
+                </Link>
                 <a
                   href={PROFILE.smartwealthRepoUrl}
                   target="_blank"
@@ -406,14 +402,13 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                 </div>
               </div>
               <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('analytics')}
-                  className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-secondary-text hover:underline whitespace-nowrap cursor-pointer"
+                <Link
+                  to="/analytics"
+                  className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-secondary-text hover:underline whitespace-nowrap"
                 >
                   <span>Commit Analytics</span>
                   <BarChart3 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
+                </Link>
                 <a
                   href={PROFILE.githubUrl}
                   target="_blank"

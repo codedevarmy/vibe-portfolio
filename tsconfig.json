@@ -15,6 +15,7 @@
     "isolatedModules": true,
     "moduleDetection": "force",
     "allowJs": true,
+    "strictNullChecks": true,
     "jsx": "react-jsx",
     "paths": {
       "@/*": [

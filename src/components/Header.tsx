@@ -1,33 +1,17 @@
 import { useState } from 'react';
 import { Check, Copy, Moon, Sun } from 'lucide-react';
+import { Link, useRouterState } from '@tanstack/react-router';
 import {
-  ColorMode,
   PALETTE_DESCRIPTIONS,
   PALETTE_KEYS,
   PALETTE_LABELS,
-  PaletteKey,
 } from '../theme';
 import { PROFILE } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
-export type RouteView = 'overview' | 'blogs' | 'detail' | 'analytics';
-
-interface HeaderProps {
-  activeView: RouteView;
-  onNavigate: (view: RouteView, slug?: string) => void;
-  palette: PaletteKey;
-  onPaletteChange: (palette: PaletteKey) => void;
-  mode: ColorMode;
-  onModeToggle: () => void;
-}
-
-export function Header({
-  activeView,
-  onNavigate,
-  palette,
-  onPaletteChange,
-  mode,
-  onModeToggle,
-}: HeaderProps) {
+export function Header() {
+  const { palette, setPalette, mode, toggleMode } = usePortfolio();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = () => {
@@ -48,7 +32,7 @@ export function Header({
       document.body.removeChild(ta);
     };
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(email).catch(fallbackCopy);
     } else {
       fallbackCopy();
@@ -58,14 +42,11 @@ export function Header({
     window.setTimeout(() => setCopied(false), 1800);
   };
 
-  const navItems: Array<{ key: Exclude<RouteView, 'detail'>; label: string }> = [
-    { key: 'overview', label: 'Overview' },
-    { key: 'blogs', label: 'Blogs' },
-    { key: 'analytics', label: 'Analytics' },
+  const navItems = [
+    { to: '/' as const, label: 'Overview', active: pathname === '/' },
+    { to: '/blogs' as const, label: 'Blogs', active: pathname.startsWith('/blogs') },
+    { to: '/analytics' as const, label: 'Analytics', active: pathname.startsWith('/analytics') },
   ];
-
-  const isNavActive = (key: Exclude<RouteView, 'detail'>) =>
-    activeView === key || (key === 'blogs' && activeView === 'detail');
 
   return (
     <header
@@ -75,34 +56,29 @@ export function Header({
       <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         {/* Left: Wordmark + Primary Navigation */}
         <div className="flex items-center gap-4 sm:gap-6">
-          <button
-            type="button"
-            onClick={() => onNavigate('overview')}
-            className="flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+          <Link
+            to="/"
+            className="flex items-center gap-2 whitespace-nowrap shrink-0"
           >
             <span className="w-2.5 h-2.5 rounded-full theme-primary-bg inline-block" aria-hidden="true" />
             <span className="font-mono text-xs font-medium tracking-tight">{PROFILE.handle}</span>
-          </button>
+          </Link>
 
           <nav aria-label="Primary navigation" className="flex items-center gap-1">
-            {navItems.map((item) => {
-              const active = isNavActive(item.key);
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => onNavigate(item.key)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`px-2.5 sm:px-3 py-1.5 rounded-md font-label text-sm font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
-                    active
-                      ? 'theme-card-elevated text-[var(--foreground)]'
-                      : 'theme-muted hover:text-[var(--foreground)]'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
+            {navItems.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={item.active ? 'page' : undefined}
+                className={`px-2.5 sm:px-3 py-1.5 rounded-md font-label text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                  item.active
+                    ? 'theme-card-elevated text-[var(--foreground)]'
+                    : 'theme-muted hover:text-[var(--foreground)]'
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
           </nav>
         </div>
 
@@ -124,7 +100,7 @@ export function Header({
                   type="button"
                   aria-label={PALETTE_DESCRIPTIONS[key]}
                   aria-pressed={selected}
-                  onClick={() => onPaletteChange(key)}
+                  onClick={() => setPalette(key)}
                   className={`px-2.5 py-1 rounded-full font-mono text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                     selected
                       ? 'theme-primary-bg'
@@ -139,7 +115,7 @@ export function Header({
 
           <button
             type="button"
-            onClick={onModeToggle}
+            onClick={toggleMode}
             aria-label={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             className="inline-flex items-center justify-center w-9 h-9 rounded-md theme-card border theme-border hover:border-[var(--primary)] transition-colors cursor-pointer shrink-0"
           >

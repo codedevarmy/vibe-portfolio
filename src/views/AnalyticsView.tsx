@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import {
   ArrowRight,
   Award,
@@ -15,11 +16,6 @@ import {
   POST_IMPRESSIONS,
   PROFILE,
 } from '../data/portfolioData';
-import type { RouteView } from '../components/Header';
-
-interface AnalyticsViewProps {
-  onNavigate: (view: RouteView, slug?: string) => void;
-}
 
 function renderKpiIcon(icon: (typeof ANALYTICS_KPIS)[number]['icon'], accentClass: string) {
   const cls = `w-6 h-6 shrink-0 ${accentClass}`;
@@ -49,7 +45,7 @@ function renderAppIcon(icon: (typeof CONNECTED_APPS)[number]['icon'], accentClas
   }
 }
 
-export function AnalyticsView({ onNavigate }: AnalyticsViewProps) {
+export function AnalyticsView() {
   return (
     <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 flex flex-col gap-4">
       {/* Top Title Row */}
@@ -149,11 +145,11 @@ export function AnalyticsView({ onNavigate }: AnalyticsViewProps) {
 
             <div className="flex flex-col gap-4">
               {POST_IMPRESSIONS.map((post) => (
-                <button
+                <Link
                   key={post.label}
-                  type="button"
-                  onClick={() => onNavigate('detail', post.slug)}
-                  className="text-left flex flex-col gap-1.5 group cursor-pointer"
+                  to="/blogs/$slug"
+                  params={{ slug: post.slug }}
+                  className="flex flex-col gap-1.5 group"
                 >
                   <div className="flex items-center justify-between gap-2 font-body text-sm">
                     <span className="group-hover:underline truncate">{post.label}</span>
@@ -171,7 +167,7 @@ export function AnalyticsView({ onNavigate }: AnalyticsViewProps) {
                       style={{ width: `${post.pct}%` }}
                     />
                   </div>
-                </button>
+                </Link>
               ))}
             </div>
           </article>
@@ -285,14 +281,14 @@ export function AnalyticsView({ onNavigate }: AnalyticsViewProps) {
             <p className="font-body text-sm leading-[21px] theme-muted text-pretty">
               Submitted verified Generative AI solution for Hack2Skill (4 months ago).
             </p>
-            <button
-              type="button"
-              onClick={() => onNavigate('detail', 'smartwealth-assistant-gemini')}
-              className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-primary-text hover:underline pt-1 w-fit cursor-pointer"
+            <Link
+              to="/blogs/$slug"
+              params={{ slug: 'smartwealth-assistant-gemini' }}
+              className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-primary-text hover:underline pt-1 w-fit"
             >
               <span>Read Case Study</span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </button>
+            </Link>
           </article>
         </div>
       </section>

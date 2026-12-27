@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
   ArrowRight,
@@ -9,30 +10,22 @@ import {
 } from 'lucide-react';
 import { Avatar } from '../components/Avatar';
 import { SmartWealthPreview } from '../components/SmartWealthPreview';
-import { ARTICLES, PROFILE } from '../data/portfolioData';
-import type { RouteView } from '../components/Header';
+import { ARTICLES, PROFILE, type Article } from '../data/portfolioData';
+import { usePortfolio } from '../context/PortfolioContext';
 
 interface BlogDetailViewProps {
-  slug: string;
-  onNavigate: (view: RouteView, slug?: string) => void;
-  bookmarks: string[];
-  onToggleBookmark: (slug: string) => void;
+  article: Article;
 }
 
-export function BlogDetailView({
-  slug,
-  onNavigate,
-  bookmarks,
-  onToggleBookmark,
-}: BlogDetailViewProps) {
+export function BlogDetailView({ article }: BlogDetailViewProps) {
+  const { bookmarks, toggleBookmark } = usePortfolio();
   const [linkCopied, setLinkCopied] = useState(false);
 
-  const article = ARTICLES.find((a) => a.slug === slug) ?? ARTICLES[0];
   const nextArticle = ARTICLES.find((a) => a.slug === article.nextSlug) ?? ARTICLES[1];
   const isSaved = bookmarks.includes(article.slug);
 
   const handleCopyLink = () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}#/blogs/${article.slug}`;
+    const shareUrl = `${window.location.origin}/blogs/${article.slug}`;
     const fallbackCopy = () => {
       const ta = document.createElement('textarea');
       ta.value = shareUrl;
@@ -49,7 +42,7 @@ export function BlogDetailView({
       document.body.removeChild(ta);
     };
 
-    if (navigator.clipboard && navigator.clipboard.writeText) {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(shareUrl).catch(fallbackCopy);
     } else {
       fallbackCopy();
@@ -65,14 +58,13 @@ export function BlogDetailView({
         {/* Main Article Column */}
         <article className="lg:col-span-8 theme-card border theme-border rounded-[20px] p-6 md:p-8 flex flex-col gap-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate('blogs')}
-              className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-muted hover:text-[var(--foreground)] transition-colors cursor-pointer"
+            <Link
+              to="/blogs"
+              className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-muted hover:text-[var(--foreground)] transition-colors"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Back to Blogs</span>
-            </button>
+            </Link>
             <span className="px-2.5 py-1 rounded-full theme-card-elevated border theme-border font-mono text-xs font-medium theme-secondary-text">
               {article.kicker}
             </span>
@@ -98,7 +90,7 @@ export function BlogDetailView({
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => onToggleBookmark(article.slug)}
+                  onClick={() => toggleBookmark(article.slug)}
                   aria-pressed={isSaved}
                   className="h-10 inline-flex items-center gap-1.5 px-4 rounded-md theme-card-elevated border theme-border font-label text-sm font-semibold whitespace-nowrap hover:border-[var(--primary)] transition-colors cursor-pointer"
                 >
@@ -195,21 +187,20 @@ export function BlogDetailView({
               {nextArticle.summary}
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-1">
-              <button
-                type="button"
-                onClick={() => onNavigate('detail', nextArticle.slug)}
-                className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-primary-text hover:underline cursor-pointer"
+              <Link
+                to="/blogs/$slug"
+                params={{ slug: nextArticle.slug }}
+                className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-primary-text hover:underline"
               >
                 <span>Read Next</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('blogs')}
-                className="font-label text-sm font-semibold theme-muted hover:text-[var(--foreground)] cursor-pointer"
+              </Link>
+              <Link
+                to="/blogs"
+                className="font-label text-sm font-semibold theme-muted hover:text-[var(--foreground)]"
               >
                 Browse All Articles
-              </button>
+              </Link>
             </div>
           </section>
         </aside>

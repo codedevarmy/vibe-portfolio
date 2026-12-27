@@ -1,17 +1,26 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { Link } from '@tanstack/react-router';
 import { ArrowRight, ArrowUpRight, Bookmark, Search } from 'lucide-react';
 import { ARTICLES, TOPIC_FILTERS, type TopicKey } from '../data/portfolioData';
 import { SmartWealthPreview } from '../components/SmartWealthPreview';
-import type { RouteView } from '../components/Header';
+import { usePortfolio } from '../context/PortfolioContext';
 
 interface BlogsViewProps {
-  onNavigate: (view: RouteView, slug?: string) => void;
-  bookmarks: string[];
+  topic: TopicKey;
+  query: string;
+  onTopicChange: (topic: TopicKey) => void;
+  onQueryChange: (query: string) => void;
+  onResetFilters: () => void;
 }
 
-export function BlogsView({ onNavigate, bookmarks }: BlogsViewProps) {
-  const [activeTopic, setActiveTopic] = useState<TopicKey>('all');
-  const [query, setQuery] = useState('');
+export function BlogsView({
+  topic: activeTopic,
+  query,
+  onTopicChange,
+  onQueryChange,
+  onResetFilters,
+}: BlogsViewProps) {
+  const { bookmarks } = usePortfolio();
 
   const filteredArticles = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -54,7 +63,7 @@ export function BlogsView({ onNavigate, bookmarks }: BlogsViewProps) {
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Search articles, stacks..."
               aria-label="Search articles"
               className="w-full pl-10 pr-4 py-2 rounded-md theme-surface border theme-border font-body text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
@@ -73,7 +82,7 @@ export function BlogsView({ onNavigate, bookmarks }: BlogsViewProps) {
                 <button
                   key={topic.key}
                   type="button"
-                  onClick={() => setActiveTopic(topic.key)}
+                  onClick={() => onTopicChange(topic.key)}
                   aria-pressed={selected}
                   className={`px-3.5 py-1.5 rounded-full font-mono text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     selected
@@ -102,10 +111,7 @@ export function BlogsView({ onNavigate, bookmarks }: BlogsViewProps) {
           </p>
           <button
             type="button"
-            onClick={() => {
-              setQuery('');
-              setActiveTopic('all');
-            }}
+            onClick={onResetFilters}
             className="mt-1 px-4 py-2 rounded-md theme-primary-bg font-label text-sm font-semibold cursor-pointer"
           >
             Reset filters
@@ -119,11 +125,11 @@ export function BlogsView({ onNavigate, bookmarks }: BlogsViewProps) {
 
             if (isFeaturedWide) {
               return (
-                <button
+                <Link
                   key={article.slug}
-                  type="button"
-                  onClick={() => onNavigate('detail', article.slug)}
-                  className="text-left md:col-span-2 theme-card theme-interactive border theme-border rounded-[20px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
+                  to="/blogs/$slug"
+                  params={{ slug: article.slug }}
+                  className="md:col-span-2 theme-card theme-interactive border theme-border rounded-[20px] p-6 flex flex-col justify-between gap-4"
                 >
                   <div className="flex flex-col gap-4 w-full">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -165,18 +171,18 @@ export function BlogsView({ onNavigate, bookmarks }: BlogsViewProps) {
                       <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </span>
                   </footer>
-                </button>
+                </Link>
               );
             }
 
             const accentClass = index % 2 === 0 ? 'theme-primary-text' : 'theme-secondary-text';
 
             return (
-              <button
+              <Link
                 key={article.slug}
-                type="button"
-                onClick={() => onNavigate('detail', article.slug)}
-                className="text-left md:col-span-1 theme-card theme-interactive border theme-border rounded-[20px] p-6 flex flex-col justify-between gap-4 cursor-pointer"
+                to="/blogs/$slug"
+                params={{ slug: article.slug }}
+                className="md:col-span-1 theme-card theme-interactive border theme-border rounded-[20px] p-6 flex flex-col justify-between gap-4"
               >
                 <div className="flex flex-col gap-2.5 w-full">
                   <div className="flex items-center justify-between gap-2">
@@ -204,7 +210,7 @@ export function BlogsView({ onNavigate, bookmarks }: BlogsViewProps) {
                   <span className="font-mono text-xs theme-muted">{article.footerTags}</span>
                   <ArrowUpRight className="w-4 h-4 theme-primary-text shrink-0" aria-hidden="true" />
                 </footer>
-              </button>
+              </Link>
             );
           })}
         </section>

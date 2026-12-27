@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { AVATAR_SRC, PROFILE } from '../data/portfolioData';
+import avatarImg from '../assets/images/avatar_abhijit_1798360397109.jpg';
+import { PROFILE } from '../data/portfolioData';
 
 interface AvatarProps {
   className?: string;
@@ -23,7 +24,7 @@ export function Avatar({ className = 'w-20 h-20 rounded-xl', alt = PROFILE.name 
 
   return (
     <img
-      src={AVATAR_SRC}
+      src={avatarImg}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
