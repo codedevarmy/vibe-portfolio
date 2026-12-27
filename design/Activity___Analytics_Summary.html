@@ -1,0 +1,610 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activity &amp; Analytics — Abhijit Karmakar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4c07083c51c8d396===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#38BDF8',
+        'success': '#10B981',
+        'warning': '#F59E0B',
+        'light-primary': '#006C49',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#10B981',
+        'light-on-primary-container': '#002113',
+        'light-secondary': '#0369A1',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E0F2FE',
+        'light-on-secondary-container': '#0C4A6E',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#09090B',
+        'light-surface': '#FAFAFA',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F4F4F5',
+        'light-surface-container': '#E4E4E7',
+        'light-surface-container-high': '#D4D4D8',
+        'light-on-surface': '#09090B',
+        'light-on-surface-variant': '#52525B',
+        'light-outline': '#71717A',
+        'light-outline-variant': '#E4E4E7',
+        'dark-primary': '#4EDEA3',
+        'dark-on-primary': '#003824',
+        'dark-primary-container': '#10B981',
+        'dark-on-primary-container': '#002113',
+        'dark-secondary': '#38BDF8',
+        'dark-on-secondary': '#082F49',
+        'dark-secondary-container': '#0C4A6E',
+        'dark-on-secondary-container': '#E0F2FE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#09090B',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#09090B',
+        'dark-surface-container-lowest': '#09090B',
+        'dark-surface-container-low': '#18181B',
+        'dark-surface-container': '#27272A',
+        'dark-surface-container-high': '#3F3F46',
+        'dark-on-surface': '#FAFAFA',
+        'dark-on-surface-variant': '#A1A1AA',
+        'dark-outline': '#71717A',
+        'dark-outline-variant': '#27272A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Red Hat Display"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap;
+      direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* CENTRALIZED SHADCN/UI PALETTE */
+    :root {
+      --background: #09090B;
+      --foreground: #FAFAFA;
+      --card: #18181B;
+      --card-elevated: #27272A;
+      --card-foreground: #FAFAFA;
+      --muted-foreground: #A1A1AA;
+      --primary: #4EDEA3;
+      --primary-foreground: #003824;
+      --secondary: #38BDF8;
+      --secondary-foreground: #082F49;
+      --border: #27272A;
+    }
+
+    .theme-surface { background-color: var(--background); color: var(--foreground); }
+    .theme-card { background-color: var(--card); color: var(--card-foreground); border-color: var(--border); }
+    .theme-card-elevated { background-color: var(--card-elevated); color: var(--card-foreground); border-color: var(--border); }
+    .theme-muted { color: var(--muted-foreground); }
+    .theme-primary-bg { background-color: var(--primary); color: var(--primary-foreground); }
+    .theme-primary-text { color: var(--primary); }
+    .theme-secondary-text { color: var(--secondary); }
+    .theme-border { border-color: var(--border); }
+  </style>
+</head>
+<body class="theme-surface bg-dark-background text-dark-on-background font-body antialiased min-h-screen">
+
+  <!-- Shared App Shell Header -->
+  <header class="sticky top-0 z-30 border-b theme-border theme-surface bg-dark-background/95">
+    <div class="max-w-[1280px] mx-auto px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex flex-wrap items-center gap-gutter-lg">
+        <a href="../portfolio-bento/AbhijitPortfolio.html" class="flex items-center gap-gutter-sm">
+          <span class="w-2.5 h-2.5 rounded-full theme-primary-bg inline-block" aria-hidden="true"></span>
+          <span class="font-mono text-label-sm tracking-tight" data-design-text-token="label-sm">abhijit.dev</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-gutter-xs">
+          <a href="../portfolio-bento/AbhijitPortfolio.html" class="px-gutter-sm py-gutter-xs rounded theme-muted font-label text-label-lg transition-colors duration-state-change hover:opacity-85">
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="../blogs-explore/BlogsExplore.html" class="px-gutter-sm py-gutter-xs rounded theme-muted font-label text-label-lg transition-colors duration-state-change hover:opacity-85">
+            <span data-design-text-token="label-lg">Blogs</span>
+          </a>
+          <a href="../activity-analytics/ActivityAnalytics.html" aria-current="page" class="px-gutter-sm py-gutter-xs rounded theme-card-elevated font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full theme-card border theme-border" role="group" aria-label="shadcn/ui palette switcher">
+          <span class="font-mono text-mono-sm theme-muted px-gutter-xs hidden md:inline" data-design-text-token="mono-sm">Palette:</span>
+          <button type="button" data-palette="emerald" aria-label="Emerald Zinc palette" class="palette-btn px-gutter-sm py-gutter-xs rounded-full font-mono text-label-sm theme-primary-bg transition-opacity duration-state-change">
+            <span data-design-text-token="label-sm">Emerald</span>
+          </button>
+          <button type="button" data-palette="cobalt" aria-label="Cobalt Slate palette" class="palette-btn px-gutter-sm py-gutter-xs rounded-full font-mono text-label-sm theme-muted hover:opacity-80 transition-opacity duration-state-change">
+            <span data-design-text-token="label-sm">Cobalt</span>
+          </button>
+          <button type="button" data-palette="amber" aria-label="Amber Stone palette" class="palette-btn px-gutter-sm py-gutter-xs rounded-full font-mono text-label-sm theme-muted hover:opacity-80 transition-opacity duration-state-change">
+            <span data-design-text-token="label-sm">Amber</span>
+          </button>
+          <button type="button" data-palette="rose" aria-label="Rose Neutral palette" class="palette-btn px-gutter-sm py-gutter-xs rounded-full font-mono text-label-sm theme-muted hover:opacity-80 transition-opacity duration-state-change">
+            <span data-design-text-token="label-sm">Rose</span>
+          </button>
+        </div>
+
+        <button id="mode-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light or dark mode" class="inline-flex items-center justify-center w-9 h-9 rounded theme-card border theme-border transition-colors duration-state-change ease-state-change hover:opacity-85">
+          <span id="mode-icon" class="material-symbols-outlined text-title-md">light_mode</span>
+        </button>
+
+        <button id="copy-email-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded theme-card border theme-border font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-85">
+          <span class="material-symbols-outlined text-body-lg theme-primary-text" aria-hidden="true">content_copy</span>
+          <span id="copy-email-label" data-design-text-token="label-lg">Copy Email</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1280px] mx-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-md">
+
+    <!-- Top Title Row -->
+    <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-label-sm theme-primary-text" data-design-text-token="label-sm">GITHUB &amp; LINKEDIN METRICS</span>
+        <h1 class="font-display text-display-lg-mobile text-balance" data-design-text-token="display-lg-mobile">Activity &amp; Analytics</h1>
+      </div>
+      <span class="font-mono text-mono-sm theme-muted tabular-nums" data-design-text-token="mono-sm">Snapshot · Dec 2026</span>
+    </div>
+
+    <!-- Top KPI Bento Row (4 equal columns) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-stretch">
+      <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-label-sm theme-muted" data-design-text-token="label-sm">GH CONTRIBUTIONS</span>
+          <i class="ti ti-brand-github text-headline-md theme-primary-text" aria-hidden="true"></i>
+        </div>
+        <p class="font-display text-display-lg tabular-nums" data-design-text-token="display-lg">1,241</p>
+        <span class="font-mono text-mono-sm theme-muted" data-design-text-token="mono-sm">Last 12 months · @Abhijit47</span>
+      </article>
+
+      <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-label-sm theme-muted" data-design-text-token="label-sm">DEC 2026 COMMITS</span>
+          <i class="ti ti-git-commit text-headline-md theme-secondary-text" aria-hidden="true"></i>
+        </div>
+        <p class="font-display text-display-lg tabular-nums" data-design-text-token="display-lg">66</p>
+        <span class="font-mono text-mono-sm theme-muted" data-design-text-token="mono-sm">Across 9 repositories</span>
+      </article>
+
+      <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-label-sm theme-muted" data-design-text-token="label-sm">FOLLOWERS</span>
+          <i class="ti ti-brand-linkedin text-headline-md theme-primary-text" aria-hidden="true"></i>
+        </div>
+        <p class="font-display text-display-lg tabular-nums" data-design-text-token="display-lg">654</p>
+        <span class="font-mono text-mono-sm theme-muted" data-design-text-token="mono-sm">936 post impressions</span>
+      </article>
+
+      <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col justify-between gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-label-sm theme-muted" data-design-text-token="label-sm">ACHIEVEMENTS</span>
+          <span class="material-symbols-outlined theme-secondary-text" aria-hidden="true">workspace_premium</span>
+        </div>
+        <p class="font-display text-display-lg tabular-nums" data-design-text-token="display-lg">60+</p>
+        <span class="font-mono text-mono-sm theme-muted" data-design-text-token="mono-sm">Certs · Pull Shark ×3 · Pro</span>
+      </article>
+    </section>
+
+    <!-- Main Analytics Bento Grid (12 cols) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+
+      <!-- Left Column (7 cols): GitHub Commits + LinkedIn Post Impressions -->
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+        <!-- GitHub December 2026 Commit Activity -->
+        <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <i class="ti ti-brand-github text-headline-md theme-primary-text" aria-hidden="true"></i>
+              <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">December 2026 Commit Activity</h2>
+            </div>
+            <span class="font-mono text-mono-sm theme-muted tabular-nums" data-design-text-token="mono-sm">66 commits · 9 repos</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <a href="https://github.com/Abhijit47/sunrisers-digital-hub-v3" target="_blank" rel="noopener noreferrer" class="hover:underline" data-design-text-token="body-md">Abhijit47/sunrisers-digital-hub-v3</a>
+                <span class="font-mono text-mono-sm tabular-nums theme-primary-text" data-design-text-token="mono-sm">17</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <a href="https://github.com/Abhijit47/sunrisers-digital-hub-v2" target="_blank" rel="noopener noreferrer" class="hover:underline" data-design-text-token="body-md">Abhijit47/sunrisers-digital-hub-v2</a>
+                <span class="font-mono text-mono-sm tabular-nums theme-primary-text" data-design-text-token="mono-sm">15</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[88%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <a href="https://github.com/Abhijit47/zui-revamped" target="_blank" rel="noopener noreferrer" class="hover:underline" data-design-text-token="body-md">Abhijit47/zui-revamped</a>
+                <span class="font-mono text-mono-sm tabular-nums theme-primary-text" data-design-text-token="mono-sm">14</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[82%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <a href="https://github.com/Abhijit47/socio-mate" target="_blank" rel="noopener noreferrer" class="hover:underline" data-design-text-token="body-md">Abhijit47/socio-mate</a>
+                <span class="font-mono text-mono-sm tabular-nums theme-muted" data-design-text-token="mono-sm">8</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[47%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <a href="https://github.com/Abhijit47/express-js-typescript-boilerplate" target="_blank" rel="noopener noreferrer" class="hover:underline" data-design-text-token="body-md">Abhijit47/express-js-typescript-boilerplate</a>
+                <span class="font-mono text-mono-sm tabular-nums theme-muted" data-design-text-token="mono-sm">4</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[24%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <span data-design-text-token="body-md">Prisma · Drizzle · zaanyan-ui-revamped</span>
+                <span class="font-mono text-mono-sm tabular-nums theme-muted" data-design-text-token="mono-sm">8</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[47%]"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Post Impressions Breakdown -->
+        <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">Post Impressions by Topic</h2>
+            <span class="font-mono text-mono-sm theme-muted" data-design-text-token="mono-sm">Last 12 months</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <span data-design-text-token="body-md">Cloudinary Fundamentals Certification</span>
+                <span class="font-mono text-mono-sm tabular-nums theme-primary-text" data-design-text-token="mono-sm">275</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-full"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <span data-design-text-token="body-md">Node Congress 2025 Speaker Badge</span>
+                <span class="font-mono text-mono-sm tabular-nums theme-primary-text" data-design-text-token="mono-sm">268</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[97%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <span data-design-text-token="body-md">JS Mastery 25/26 Developer Survey</span>
+                <span class="font-mono text-mono-sm tabular-nums theme-muted" data-design-text-token="mono-sm">146</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[53%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <span data-design-text-token="body-md">SmartWealth Assistant (PromptWars)</span>
+                <span class="font-mono text-mono-sm tabular-nums theme-muted" data-design-text-token="mono-sm">128</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[46%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <span data-design-text-token="body-md">A11yInspect Pro &amp; GAAD 2026</span>
+                <span class="font-mono text-mono-sm tabular-nums theme-muted" data-design-text-token="mono-sm">79</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[29%]"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between font-body text-body-md">
+                <span data-design-text-token="body-md">PromptWars Challenge 1 Verified</span>
+                <span class="font-mono text-mono-sm tabular-nums theme-muted" data-design-text-token="mono-sm">40</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full theme-card-elevated overflow-hidden">
+                <div class="h-full rounded-full theme-primary-bg w-[15%]"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Column (5 cols): GitHub Profile & Socials, Connected Apps, Recent Milestone -->
+      <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+        <!-- GitHub Profile & Socials -->
+        <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">GitHub &amp; Social Presence</h2>
+              <p class="font-mono text-mono-sm theme-muted" data-design-text-token="mono-sm">34 followers · 254 following · UTC +05:30</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full theme-card-elevated border theme-border font-mono text-mono-sm theme-primary-text" data-design-text-token="mono-sm">Pro</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <a href="https://github.com/Abhijit47" target="_blank" rel="noopener noreferrer" class="p-gutter-sm rounded-md theme-card-elevated border theme-border flex items-center gap-gutter-sm hover:opacity-85 transition-opacity">
+              <i class="ti ti-brand-github text-title-md theme-primary-text" aria-hidden="true"></i>
+              <span class="font-mono text-mono-sm truncate" data-design-text-token="mono-sm">Abhijit47</span>
+            </a>
+            <a href="https://www.linkedin.com/in/abhijit-karmakar/" target="_blank" rel="noopener noreferrer" class="p-gutter-sm rounded-md theme-card-elevated border theme-border flex items-center gap-gutter-sm hover:opacity-85 transition-opacity">
+              <i class="ti ti-brand-linkedin text-title-md theme-secondary-text" aria-hidden="true"></i>
+              <span class="font-mono text-mono-sm truncate" data-design-text-token="mono-sm">abhijit-karmakar</span>
+            </a>
+            <a href="https://twitter.com/Abhijit8213" target="_blank" rel="noopener noreferrer" class="p-gutter-sm rounded-md theme-card-elevated border theme-border flex items-center gap-gutter-sm hover:opacity-85 transition-opacity">
+              <i class="ti ti-brand-x text-title-md" aria-hidden="true"></i>
+              <span class="font-mono text-mono-sm truncate" data-design-text-token="mono-sm">@Abhijit8213</span>
+            </a>
+            <a href="https://abhijit47.bsky.social/" target="_blank" rel="noopener noreferrer" class="p-gutter-sm rounded-md theme-card-elevated border theme-border flex items-center gap-gutter-sm hover:opacity-85 transition-opacity">
+              <i class="ti ti-brand-bluesky text-title-md theme-secondary-text" aria-hidden="true"></i>
+              <span class="font-mono text-mono-sm truncate" data-design-text-token="mono-sm">abhijit47.bsky</span>
+            </a>
+          </div>
+        </article>
+
+        <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">Connected Workflow Apps</h2>
+            <span class="material-symbols-outlined theme-primary-text" aria-hidden="true">hub</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-md rounded-md theme-card-elevated border theme-border flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <i class="ti ti-brand-github-copilot text-headline-md theme-primary-text" aria-hidden="true"></i>
+                <div>
+                  <p class="font-title text-title-md" data-design-text-token="title-md">GitHub Copilot</p>
+                  <p class="font-body text-body-md theme-muted" data-design-text-token="body-md">Software Development Agents</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm theme-primary-text" data-design-text-token="mono-sm">Active</span>
+            </div>
+            <div class="p-gutter-md rounded-md theme-card-elevated border theme-border flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <i class="ti ti-presentation text-headline-md theme-secondary-text" aria-hidden="true"></i>
+                <div>
+                  <p class="font-title text-title-md" data-design-text-token="title-md">Gamma</p>
+                  <p class="font-body text-body-md theme-muted" data-design-text-token="body-md">Presentation &amp; Docs</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm theme-primary-text" data-design-text-token="mono-sm">Active</span>
+            </div>
+            <div class="p-gutter-md rounded-md theme-card-elevated border theme-border flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <i class="ti ti-volume text-headline-md theme-muted" aria-hidden="true"></i>
+                <div>
+                  <p class="font-title text-title-md" data-design-text-token="title-md">ElevenLabs</p>
+                  <p class="font-body text-body-md theme-muted" data-design-text-token="body-md">Voice &amp; Engagement</p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-sm theme-muted" data-design-text-token="mono-sm">Connected</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="theme-card border theme-border rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+          <span class="font-mono text-label-sm theme-secondary-text" data-design-text-token="label-sm">RECENT MILESTONE</span>
+          <h3 class="font-title text-title-md" data-design-text-token="title-md">PromptWars Virtual Challenge 1</h3>
+          <p class="font-body text-body-md theme-muted text-pretty" data-design-text-token="body-md">
+            Submitted verified Generative AI solution for Hack2Skill (4 months ago).
+          </p>
+          <a href="../blog-detail/BlogDetail.html" class="inline-flex items-center gap-gutter-xs font-label text-label-lg theme-primary-text hover:underline pt-gutter-xs">
+            <span data-design-text-token="label-lg">Read Case Study</span>
+            <span class="material-symbols-outlined text-body-lg" aria-hidden="true">arrow_forward</span>
+          </a>
+        </article>
+      </div>
+
+    </section>
+  </main>
+
+  <script data-stitch-original-src="0171dd0a1de4f148===../../theme-palette.js">/* ============================================================================
+   CENTRALIZED SHADCN/UI PALETTE & THEME PERSISTENCE
+   Edit any palette token here and all 4 portfolio pages update automatically.
+   ============================================================================ */
+(function () {
+  var STORAGE_PALETTE_KEY = 'abhijit_portfolio_palette';
+  var STORAGE_MODE_KEY = 'abhijit_portfolio_mode';
+
+  var PALETTES = {
+    emerald: {
+      dark:  { '--background': '#09090B', '--foreground': '#FAFAFA', '--card': '#18181B', '--card-elevated': '#27272A', '--card-foreground': '#FAFAFA', '--muted-foreground': '#A1A1AA', '--primary': '#4EDEA3', '--primary-foreground': '#003824', '--secondary': '#38BDF8', '--border': '#27272A' },
+      light: { '--background': '#FAFAFA', '--foreground': '#09090B', '--card': '#FFFFFF', '--card-elevated': '#F4F4F5', '--card-foreground': '#09090B', '--muted-foreground': '#52525B', '--primary': '#006C49', '--primary-foreground': '#FFFFFF', '--secondary': '#0369A1', '--border': '#E4E4E7' }
+    },
+    cobalt: {
+      dark:  { '--background': '#0B1120', '--foreground': '#F8FAFC', '--card': '#0F172A', '--card-elevated': '#1E293B', '--card-foreground': '#F8FAFC', '--muted-foreground': '#94A3B8', '--primary': '#60A5FA', '--primary-foreground': '#082F49', '--secondary': '#34D399', '--border': '#1E293B' },
+      light: { '--background': '#F8FAFC', '--foreground': '#0F172A', '--card': '#FFFFFF', '--card-elevated': '#F1F5F9', '--card-foreground': '#0F172A', '--muted-foreground': '#475569', '--primary': '#2563EB', '--primary-foreground': '#FFFFFF', '--secondary': '#059669', '--border': '#E2E8F0' }
+    },
+    amber: {
+      dark:  { '--background': '#0C0A09', '--foreground': '#FAFAF9', '--card': '#1C1917', '--card-elevated': '#292524', '--card-foreground': '#FAFAF9', '--muted-foreground': '#A8A29E', '--primary': '#FBBF24', '--primary-foreground': '#451A03', '--secondary': '#2DD4BF', '--border': '#292524' },
+      light: { '--background': '#FAF8F5', '--foreground': '#1C1917', '--card': '#FFFFFF', '--card-elevated': '#F5F5F4', '--card-foreground': '#1C1917', '--muted-foreground': '#57534E', '--primary': '#B45309', '--primary-foreground': '#FFFFFF', '--secondary': '#0F766E', '--border': '#E7E5E4' }
+    },
+    rose: {
+      dark:  { '--background': '#09090B', '--foreground': '#FAFAFA', '--card': '#18181B', '--card-elevated': '#27272A', '--card-foreground': '#FAFAFA', '--muted-foreground': '#A1A1AA', '--primary': '#FB7185', '--primary-foreground': '#4C0519', '--secondary': '#A78BFA', '--border': '#27272A' },
+      light: { '--background': '#FAFAFA', '--foreground': '#09090B', '--card': '#FFFFFF', '--card-elevated': '#F4F4F5', '--card-foreground': '#09090B', '--muted-foreground': '#52525B', '--primary': '#BE123C', '--primary-foreground': '#FFFFFF', '--secondary': '#6D28D9', '--border': '#E4E4E7' }
+    }
+  };
+
+  function readStorage(key, fallback) {
+    try {
+      var val = window.localStorage.getItem(key);
+      return val || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function writeStorage(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (_) {}
+  }
+
+  window.initPortfolioTheme = function () {
+    var currentPalette = readStorage(STORAGE_PALETTE_KEY, 'emerald');
+    var currentMode = readStorage(STORAGE_MODE_KEY, 'dark');
+    if (!PALETTES[currentPalette]) currentPalette = 'emerald';
+    if (currentMode !== 'dark' && currentMode !== 'light') currentMode = 'dark';
+
+    function applyTheme() {
+      var tokens = PALETTES[currentPalette][currentMode];
+      var root = document.documentElement;
+      Object.keys(tokens).forEach(function (k) {
+        root.style.setProperty(k, tokens[k]);
+      });
+      root.classList.toggle('dark', currentMode === 'dark');
+
+      var modeIcon = document.getElementById('mode-icon');
+      if (modeIcon) {
+        modeIcon.textContent = currentMode === 'dark' ? 'light_mode' : 'dark_mode';
+      }
+
+      document.querySelectorAll('.palette-btn').forEach(function (btn) {
+        var active = btn.dataset.palette === currentPalette;
+        btn.classList.toggle('theme-primary-bg', active);
+        btn.classList.toggle('theme-muted', !active);
+      });
+    }
+
+    document.querySelectorAll('.palette-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        currentPalette = btn.dataset.palette;
+        writeStorage(STORAGE_PALETTE_KEY, currentPalette);
+        applyTheme();
+      });
+    });
+
+    var modeToggle = document.getElementById('mode-toggle');
+    if (modeToggle) {
+      modeToggle.addEventListener('click', function () {
+        currentMode = currentMode === 'dark' ? 'light' : 'dark';
+        writeStorage(STORAGE_MODE_KEY, currentMode);
+        applyTheme();
+      });
+    }
+
+    applyTheme();
+  };
+})();
+</script>
+  <script>
+    (function () {
+      if (window.initPortfolioTheme) window.initPortfolioTheme();
+
+      const copyBtn = document.getElementById('copy-email-btn');
+      const copyLabel = document.getElementById('copy-email-label');
+      copyBtn.addEventListener('click', () => {
+        const email = 'akarmakar846@gmail.com';
+        const fallbackCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = email;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        copyLabel.textContent = 'Copied!';
+        setTimeout(() => { copyLabel.textContent = 'Copy Email'; }, 1800);
+      });
+    })();
+  </script>
+
+
+</body></html>
