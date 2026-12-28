@@ -9,7 +9,13 @@ export function SiteHeader() {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const { mode, toggleMode } = usePortfolio()
 
-  const title = pathname.startsWith("/admin/stats") ? "Stats" : "Dashboard"
+  const title = pathname.startsWith("/admin/stats")
+    ? "Stats"
+    : pathname.startsWith("/admin/article-writer")
+      ? "Article Writer"
+      : pathname.startsWith("/admin/generate-image")
+        ? "Generate Image"
+        : "Dashboard"
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

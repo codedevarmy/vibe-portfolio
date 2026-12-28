@@ -16,6 +16,8 @@ import {
   IconChartBar,
   IconDashboard,
   IconInnerShadowTop,
+  IconPencilPlus,
+  IconPhotoSpark,
 } from "@tabler/icons-react"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
@@ -35,6 +37,18 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       to: "/admin",
       icon: <IconDashboard />,
       active: pathname === "/admin" || pathname === "/admin/",
+    },
+    {
+      title: "Article Writer",
+      to: "/admin/article-writer",
+      icon: <IconPencilPlus />,
+      active: pathname.startsWith("/admin/article-writer"),
+    },
+    {
+      title: "Generate Image",
+      to: "/admin/generate-image",
+      icon: <IconPhotoSpark />,
+      active: pathname.startsWith("/admin/generate-image"),
     },
     {
       title: "Stats",

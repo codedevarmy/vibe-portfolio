@@ -10,7 +10,7 @@ import {
 
 export interface AdminNavItem {
   title: string
-  to: "/admin" | "/admin/stats" | "/"
+  to: "/admin" | "/admin/article-writer" | "/admin/generate-image" | "/admin/stats" | "/"
   icon?: ReactNode
   active?: boolean
 }

@@ -5,43 +5,12 @@ import { defineCollection, defineConfig } from '@content-collections/core';
 import { compileMDX } from '@content-collections/mdx';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
-import { z } from 'zod';
+import { blogCollectionSchema } from './src/lib/blog-schema';
 
 const execFileAsync = promisify(execFile);
 
-const TOPIC_VALUES = ['genai', 'nextjs', 'a11y', 'backend'] as const;
 const BLOGS_DIR = 'content/blogs';
-
-/**
- * Shared Zod frontmatter schema enforced across every .mdx blog post.
- * Ensures consistent SEO metadata, draft gating, and typed fields
- * while keeping the MDX body freeform for authors.
- */
-const blogSchema = z.object({
-  title: z.string().min(5, 'Title must be at least 5 characters'),
-  seoTitle: z.string().min(5).max(80).optional(),
-  seoDescription: z.string().min(15).max(200).optional(),
-  summary: z.string().min(15, 'Summary must be at least 15 characters'),
-  kicker: z.string().min(2),
-  categoryLabel: z.string().min(2),
-  topics: z.array(z.enum(TOPIC_VALUES)).min(1, 'At least one topic is required'),
-  date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD format for SEO consistency'),
-  draft: z.boolean().default(false),
-  readTime: z.string().optional(),
-  views: z.number().int().nonnegative().default(0),
-  featured: z.boolean().default(false),
-  stackTags: z.array(z.string().min(1)).min(1),
-  footerTags: z.string().min(1),
-  author: z.string().default('Abhijit Karmakar'),
-  repoUrl: z.string().url().optional(),
-  repoLabel: z.string().optional(),
-  ogImage: z.string().optional(),
-  hasSmartWealthPreview: z.boolean().default(false),
-  nextSlug: z.string().optional(),
-  content: z.string(),
-});
+const blogSchema = blogCollectionSchema;
 
 function estimateReadingTime(content: string): { wordCount: number; readTime: string } {
   const plain = content
