@@ -8,6 +8,17 @@ import {
 } from '@tanstack/react-router';
 import { Header } from '../components/Header';
 import { PortfolioProvider } from '../context/PortfolioContext';
+import { Button } from '@/src/components/ui/button';
+import { Card, CardContent } from '@/src/components/ui/card';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/src/components/ui/empty';
+import { TooltipProvider } from '@/src/components/ui/tooltip';
 import appCss from '../index.css?url';
 
 export const Route = createRootRoute({
@@ -43,7 +54,7 @@ export const Route = createRootRoute({
       },
       {
         rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Red+Hat+Display:wght@600;700&family=Source+Code+Pro:wght@400;500&display=swap',
+        href: 'https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&display=swap',
       },
     ],
   }),
@@ -54,12 +65,14 @@ export const Route = createRootRoute({
 function RootComponent() {
   return (
     <RootDocument>
-      <PortfolioProvider>
-        <div className="min-h-screen theme-surface">
-          <Header />
-          <Outlet />
-        </div>
-      </PortfolioProvider>
+      <TooltipProvider>
+        <PortfolioProvider>
+          <div className="min-h-screen bg-background text-foreground">
+            <Header />
+            <Outlet />
+          </div>
+        </PortfolioProvider>
+      </TooltipProvider>
     </RootDocument>
   );
 }
@@ -81,27 +94,31 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
 function NotFoundView() {
   return (
     <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-16">
-      <section className="theme-card border theme-border rounded-[20px] p-10 flex flex-col items-center text-center gap-3">
-        <span className="font-mono text-xs font-medium theme-primary-text">404</span>
-        <h1 className="font-display text-3xl font-bold">Page not found</h1>
-        <p className="font-body text-sm theme-muted max-w-md">
-          The route you requested does not exist. Head back to the overview or browse the articles.
-        </p>
-        <div className="flex items-center gap-3 mt-2">
-          <Link
-            to="/"
-            className="px-4 py-2 rounded-md theme-primary-bg font-label text-sm font-semibold"
-          >
-            Go to Overview
-          </Link>
-          <Link
-            to="/blogs"
-            className="px-4 py-2 rounded-md theme-card-elevated border theme-border font-label text-sm font-semibold hover:border-[var(--primary)] transition-colors"
-          >
-            Explore Blogs
-          </Link>
-        </div>
-      </section>
+      <Card>
+        <CardContent className="p-0">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <span className="font-mono text-xs font-semibold">404</span>
+              </EmptyMedia>
+              <EmptyTitle>Page not found</EmptyTitle>
+              <EmptyDescription>
+                The route you requested does not exist. Head back to the overview or browse the articles.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <div className="flex items-center gap-3">
+                <Button asChild>
+                  <Link to="/">Go to Overview</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/blogs">Explore Blogs</Link>
+                </Button>
+              </div>
+            </EmptyContent>
+          </Empty>
+        </CardContent>
+      </Card>
     </main>
   );
 }

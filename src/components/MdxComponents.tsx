@@ -1,4 +1,10 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
+import { Info } from 'lucide-react';
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@/src/components/ui/alert';
 import { SmartWealthPreview } from './SmartWealthPreview';
 
 interface CalloutProps {
@@ -8,12 +14,11 @@ interface CalloutProps {
 
 function Callout({ title, children }: CalloutProps) {
   return (
-    <aside className="not-prose rounded-xl border theme-border theme-card-elevated p-4 my-5 flex flex-col gap-1.5">
-      {title && (
-        <p className="font-mono text-xs font-medium theme-primary-text">{title}</p>
-      )}
-      <div className="font-body text-sm leading-6 theme-muted [&>p]:m-0">{children}</div>
-    </aside>
+    <Alert className="not-prose my-5 bg-muted/50 border-border">
+      <Info aria-hidden="true" />
+      {title && <AlertTitle className="font-mono text-xs">{title}</AlertTitle>}
+      <AlertDescription className="[&>p]:m-0">{children}</AlertDescription>
+    </Alert>
   );
 }
 

@@ -14,8 +14,18 @@ import {
   Mail,
   ShieldCheck,
   User,
-  Loader2,
 } from 'lucide-react';
+import { Badge } from '@/src/components/ui/badge';
+import { Button } from '@/src/components/ui/button';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/src/components/ui/card';
+import { Spinner } from '@/src/components/ui/spinner';
 import { authClient } from '../lib/auth-client';
 import { getAdminAuthStatusFn } from '../server/auth';
 
@@ -71,135 +81,140 @@ function AdminAuthCheckPage() {
     <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="font-mono text-xs uppercase tracking-[0.14em] theme-primary-text">
+          <span className="font-mono text-xs uppercase tracking-[0.14em] text-chart-2">
             Session Verification
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight">
             Admin access confirmed
           </h1>
         </div>
 
         <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg theme-card border theme-border font-label text-sm font-semibold theme-interactive"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Portfolio</span>
-          </Link>
-          <button
+          <Button asChild variant="outline" className="font-semibold">
+            <Link to="/">
+              <ArrowLeft className="size-4" aria-hidden="true" />
+              <span>Back to Portfolio</span>
+            </Link>
+          </Button>
+          <Button
             type="button"
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg theme-primary-bg font-label text-sm font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+            className="font-semibold"
           >
-            {isSigningOut ? (
-              <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <LogOut className="w-4 h-4" aria-hidden="true" />
-            )}
+            {isSigningOut ? <Spinner /> : <LogOut className="size-4" aria-hidden="true" />}
             <span>{isSigningOut ? 'Signing out...' : 'Sign out'}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <section className="theme-card border theme-border rounded-[20px] p-6 flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-3">
+        <Card className="rounded-[20px]">
+          <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl theme-card-elevated border theme-border flex items-center justify-center theme-primary-text">
+              <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center text-chart-2">
                 <User className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="font-display text-lg font-bold">Account</h2>
-                <p className="font-body text-xs theme-muted">
+                <CardTitle className="text-lg font-bold">Account</CardTitle>
+                <CardDescription className="text-xs">
                   Verified through server middleware
-                </p>
+                </CardDescription>
               </div>
             </div>
-            <CheckCircle2
-              className="w-5 h-5 theme-primary-text shrink-0"
-              aria-hidden="true"
-            />
-          </div>
+            <CardAction>
+              <CheckCircle2 className="w-5 h-5 text-chart-2 shrink-0" aria-hidden="true" />
+            </CardAction>
+          </CardHeader>
 
-          <dl className="grid grid-cols-1 gap-3 font-body text-sm">
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted">Name</dt>
-              <dd className="font-medium text-right">{user.name}</dd>
-            </div>
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted inline-flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Email</span>
-              </dt>
-              <dd className="font-mono text-xs sm:text-sm text-right break-all">
-                {user.email}
-              </dd>
-            </div>
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted">User ID</dt>
-              <dd className="font-mono text-xs theme-muted text-right break-all">
-                {user.id}
-              </dd>
-            </div>
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted">Email verified</dt>
-              <dd className="font-mono text-xs uppercase tracking-wider theme-primary-text">
-                {user.emailVerified ? 'Verified' : 'Unverified'}
-              </dd>
-            </div>
-          </dl>
-        </section>
+          <CardContent>
+            <dl className="grid grid-cols-1 gap-3 text-sm">
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Name</dt>
+                <dd className="font-medium text-right">{user.name}</dd>
+              </div>
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground inline-flex items-center gap-1.5">
+                  <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Email</span>
+                </dt>
+                <dd className="font-mono text-xs sm:text-sm text-right break-all">
+                  {user.email}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">User ID</dt>
+                <dd className="font-mono text-xs text-muted-foreground text-right break-all">
+                  {user.id}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Email verified</dt>
+                <dd>
+                  <Badge
+                    variant={user.emailVerified ? 'default' : 'secondary'}
+                    className="font-mono uppercase tracking-wider"
+                  >
+                    {user.emailVerified ? 'Verified' : 'Unverified'}
+                  </Badge>
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
 
-        <section className="theme-card border theme-border rounded-[20px] p-6 flex flex-col gap-5">
-          <div className="flex items-center justify-between gap-3">
+        <Card className="rounded-[20px]">
+          <CardHeader>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl theme-card-elevated border theme-border flex items-center justify-center theme-secondary-text">
+              <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center text-muted-foreground">
                 <ShieldCheck className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="font-display text-lg font-bold">Session</h2>
-                <p className="font-body text-xs theme-muted">
+                <CardTitle className="text-lg font-bold">Session</CardTitle>
+                <CardDescription className="text-xs">
                   Active database-backed session
-                </p>
+                </CardDescription>
               </div>
             </div>
-            <span className="font-mono text-xs uppercase tracking-[0.1em] theme-primary-text">
-              Active
-            </span>
-          </div>
+            <CardAction>
+              <Badge variant="outline" className="font-mono uppercase tracking-[0.1em] text-chart-2">
+                Active
+              </Badge>
+            </CardAction>
+          </CardHeader>
 
-          <dl className="grid grid-cols-1 gap-3 font-body text-sm">
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted">Session ID</dt>
-              <dd className="font-mono text-xs theme-muted text-right break-all">
-                {session.id}
-              </dd>
-            </div>
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted inline-flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Started</span>
-              </dt>
-              <dd className="font-mono text-xs text-right">
-                {formatTimestamp(session.createdAt)}
-              </dd>
-            </div>
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted">Expires</dt>
-              <dd className="font-mono text-xs text-right">
-                {formatTimestamp(session.expiresAt)}
-              </dd>
-            </div>
-            <div className="rounded-xl theme-surface border theme-border px-4 py-3 flex items-center justify-between gap-3">
-              <dt className="theme-muted">Created</dt>
-              <dd className="font-mono text-xs text-right">
-                {formatTimestamp(user.createdAt)}
-              </dd>
-            </div>
-          </dl>
-        </section>
+          <CardContent>
+            <dl className="grid grid-cols-1 gap-3 text-sm">
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Session ID</dt>
+                <dd className="font-mono text-xs text-muted-foreground text-right break-all">
+                  {session.id}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground inline-flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Started</span>
+                </dt>
+                <dd className="font-mono text-xs text-right">
+                  {formatTimestamp(session.createdAt)}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Expires</dt>
+                <dd className="font-mono text-xs text-right">
+                  {formatTimestamp(session.expiresAt)}
+                </dd>
+              </div>
+              <div className="rounded-xl bg-background border border-border px-4 py-3 flex items-center justify-between gap-3">
+                <dt className="text-muted-foreground">Created</dt>
+                <dd className="font-mono text-xs text-right">
+                  {formatTimestamp(user.createdAt)}
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
       </div>
     </main>
   );

@@ -1,4 +1,9 @@
-import { useState } from 'react';
+import { cn } from '@/lib/utils';
+import {
+  Avatar as ShadcnAvatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/src/components/ui/avatar';
 import avatarImg from '../assets/images/avatar_abhijit_1798360397109.jpg';
 import { PROFILE } from '../data/portfolioData';
 
@@ -7,28 +12,26 @@ interface AvatarProps {
   alt?: string;
 }
 
-export function Avatar({ className = 'w-20 h-20 rounded-xl', alt = PROFILE.name }: AvatarProps) {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <div
-        role="img"
-        aria-label={alt}
-        className={`${className} theme-card-elevated border theme-border flex items-center justify-center font-display font-bold theme-primary-text select-none shrink-0`}
-      >
-        AK
-      </div>
-    );
-  }
-
+export function Avatar({
+  className = 'w-20 h-20 rounded-xl',
+  alt = PROFILE.name,
+}: AvatarProps) {
   return (
-    <img
-      src={avatarImg}
-      alt={alt}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={`${className} object-cover border theme-border shrink-0`}
-    />
+    <ShadcnAvatar
+      className={cn(
+        'border border-border after:rounded-[inherit]',
+        className
+      )}
+    >
+      <AvatarImage
+        src={avatarImg}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        className="rounded-[inherit] object-cover"
+      />
+      <AvatarFallback className="rounded-[inherit] font-heading font-bold text-foreground">
+        AK
+      </AvatarFallback>
+    </ShadcnAvatar>
   );
 }

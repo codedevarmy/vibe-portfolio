@@ -13,6 +13,25 @@ import {
 import { Avatar } from '../components/Avatar';
 import { mdxComponents } from '../components/MdxComponents';
 import { SmartWealthPreview } from '../components/SmartWealthPreview';
+import { Badge } from '@/src/components/ui/badge';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/src/components/ui/breadcrumb';
+import { Button } from '@/src/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/src/components/ui/card';
+import { Separator } from '@/src/components/ui/separator';
 import { usePortfolio } from '../context/PortfolioContext';
 
 interface BlogDetailViewProps {
@@ -62,31 +81,43 @@ export function BlogDetailView({ article }: BlogDetailViewProps) {
     <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Main Article Column */}
-        <article className="lg:col-span-8 theme-card border theme-border rounded-[20px] p-6 md:p-8 flex flex-col gap-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link
-              to="/blogs"
-              className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-muted hover:text-[var(--foreground)] transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Back to Blogs</span>
-            </Link>
-            <span className="px-2.5 py-1 rounded-full theme-card-elevated border theme-border font-mono text-xs font-medium theme-secondary-text">
-              {article.kicker}
-            </span>
-          </div>
+        <Card className="lg:col-span-8 rounded-[20px]">
+          <CardHeader className="gap-4 md:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Breadcrumb>
+                <BreadcrumbList>
+                  <BreadcrumbItem>
+                    <BreadcrumbLink asChild>
+                      <Link to="/blogs" className="inline-flex items-center gap-1.5">
+                        <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>Blogs</span>
+                      </Link>
+                    </BreadcrumbLink>
+                  </BreadcrumbItem>
+                  <BreadcrumbSeparator />
+                  <BreadcrumbItem>
+                    <BreadcrumbPage className="truncate max-w-[220px] sm:max-w-[320px]">
+                      {article.title}
+                    </BreadcrumbPage>
+                  </BreadcrumbItem>
+                </BreadcrumbList>
+              </Breadcrumb>
 
-          <header className="flex flex-col gap-4">
-            <h1 className="font-display text-[32px] leading-[40px] md:text-[42px] md:leading-[50px] font-bold tracking-[-0.5px] text-balance">
+              <Badge variant="outline" className="font-mono text-chart-2">
+                {article.kicker}
+              </Badge>
+            </div>
+
+            <h1 className="font-heading text-[32px] leading-[40px] md:text-[42px] md:leading-[50px] font-bold tracking-[-0.5px] text-balance">
               {article.title}
             </h1>
 
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b theme-border">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Avatar className="w-10 h-10 rounded-full" alt={article.author} />
                 <div>
-                  <p className="font-label text-sm font-semibold">{article.author}</p>
-                  <p className="font-mono text-xs theme-muted tabular-nums">
+                  <p className="text-sm font-semibold">{article.author}</p>
+                  <p className="font-mono text-xs text-muted-foreground tabular-nums">
                     {article.readTime} · {article.views} impressions · {article.formattedDate}
                     {article.lastModifiedFormatted !== article.formattedDate
                       ? ` · Updated ${article.lastModifiedFormatted}`
@@ -97,94 +128,99 @@ export function BlogDetailView({ article }: BlogDetailViewProps) {
 
               {/* Key Actions Row */}
               <div className="flex flex-wrap items-center gap-2">
-                <button
+                <Button
                   type="button"
+                  variant={isSaved ? 'secondary' : 'outline'}
                   onClick={() => toggleBookmark(article.slug)}
                   aria-pressed={isSaved}
-                  className="h-10 inline-flex items-center gap-1.5 px-4 rounded-md theme-card-elevated border theme-border font-label text-sm font-semibold whitespace-nowrap hover:border-[var(--primary)] transition-colors cursor-pointer"
+                  className="font-semibold"
                 >
                   <Bookmark
-                    className={`w-4 h-4 theme-primary-text shrink-0 ${isSaved ? 'fill-current' : ''}`}
+                    className={`size-4 text-chart-2 shrink-0 ${isSaved ? 'fill-current' : ''}`}
                     aria-hidden="true"
                   />
                   <span>{isSaved ? 'Saved' : 'Save'}</span>
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={handleCopyLink}
-                  className="h-10 inline-flex items-center gap-1.5 px-4 rounded-md theme-card-elevated border theme-border font-label text-sm font-semibold whitespace-nowrap hover:border-[var(--primary)] transition-colors cursor-pointer"
+                  className="font-semibold"
                 >
                   {linkCopied ? (
-                    <Check className="w-4 h-4 theme-primary-text shrink-0" aria-hidden="true" />
+                    <Check className="size-4 text-chart-2 shrink-0" aria-hidden="true" />
                   ) : (
-                    <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <Share2 className="size-4 shrink-0" aria-hidden="true" />
                   )}
                   <span>{linkCopied ? 'Copied!' : 'Copy Link'}</span>
-                </button>
+                </Button>
                 {article.repoUrl && (
-                  <a
-                    href={article.repoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="h-10 inline-flex items-center gap-1.5 px-4 rounded-md theme-primary-bg font-label text-sm font-semibold whitespace-nowrap hover:opacity-90 transition-opacity"
-                  >
-                    <span>{article.repoLabel || 'View GitHub'}</span>
-                    <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  </a>
+                  <Button asChild className="font-semibold">
+                    <a
+                      href={article.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{article.repoLabel || 'View GitHub'}</span>
+                      <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  </Button>
                 )}
               </div>
             </div>
-          </header>
 
-          {article.hasSmartWealthPreview && <SmartWealthPreview />}
+            <Separator />
+          </CardHeader>
 
-          {/* Freeform MDX Content Body styled with @tailwindcss/typography */}
-          <div className="prose prose-portfolio max-w-prose">
-            <MDXContent code={article.mdx} components={mdxComponents} />
-          </div>
-        </article>
+          <CardContent className="gap-6 md:px-8">
+            {article.hasSmartWealthPreview && <SmartWealthPreview />}
+
+            {/* Freeform MDX Content Body styled with @tailwindcss/typography */}
+            <div className="prose prose-portfolio max-w-prose">
+              <MDXContent code={article.mdx} components={mdxComponents} />
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Right Sidebar: Article Metadata & Next Read */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 flex flex-col gap-4">
-          <section className="theme-card border theme-border rounded-[20px] p-6 flex flex-col gap-4">
-            <h3 className="font-display text-lg font-semibold">Stack Used</h3>
-            <div className="flex flex-wrap gap-1.5">
-              {article.stackTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2.5 py-1 rounded-full theme-card-elevated border theme-border font-mono text-xs whitespace-nowrap"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </section>
+          <Card className="rounded-[20px]">
+            <CardHeader>
+              <CardTitle className="text-lg font-semibold">Stack Used</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-wrap gap-1.5">
+                {article.stackTags.map((tag) => (
+                  <Badge key={tag} variant="secondary" className="font-mono">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-          <section className="theme-card border theme-border rounded-[20px] p-6 flex flex-col gap-3">
-            <span className="font-mono text-xs font-medium theme-primary-text">NEXT IN SERIES</span>
-            <h3 className="font-display text-lg font-semibold leading-6 text-balance">
-              {nextArticle.title}
-            </h3>
-            <p className="font-body text-sm leading-[21px] theme-muted text-pretty">
-              {nextArticle.summary}
-            </p>
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Link
-                to="/blogs/$slug"
-                params={{ slug: nextArticle.slug }}
-                className="inline-flex items-center gap-1.5 font-label text-sm font-semibold theme-primary-text hover:underline"
-              >
-                <span>Read Next</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/blogs"
-                className="font-label text-sm font-semibold theme-muted hover:text-[var(--foreground)]"
-              >
-                Browse All Articles
-              </Link>
-            </div>
-          </section>
+          <Card className="rounded-[20px]">
+            <CardHeader>
+              <span className="font-mono text-xs font-medium text-chart-2">NEXT IN SERIES</span>
+              <CardTitle className="text-lg font-semibold leading-6 text-balance">
+                {nextArticle.title}
+              </CardTitle>
+              <CardDescription className="leading-[21px] text-pretty">
+                {nextArticle.summary}
+              </CardDescription>
+            </CardHeader>
+            <CardFooter className="flex-wrap gap-3">
+              <Button asChild size="sm" className="font-semibold">
+                <Link to="/blogs/$slug" params={{ slug: nextArticle.slug }}>
+                  <span>Read Next</span>
+                  <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm" className="font-semibold">
+                <Link to="/blogs">Browse All Articles</Link>
+              </Button>
+            </CardFooter>
+          </Card>
         </aside>
       </div>
     </main>
