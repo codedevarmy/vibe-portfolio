@@ -1,0 +1,519 @@
+================================================
+FILE: README.md
+================================================
+
+# Ghostwriter for VS Code
+
+AI-assisted content creation tool powered by GitHub Copilot for interviews and
+writing workflows. This extension provides an in-editor experience for
+conducting AI-driven interviews and generating polished articles from
+transcripts.
+
+## Features
+
+### AI-Powered Interview Mode
+- **Interactive AI Interviews**: Conduct dynamic interviews with GitHub Copilot
+  asking relevant questions
+- **Smart Conversation Flow**: AI adapts questions based on your responses
+- **Instant Transcript Creation**: Transcripts are created immediately when you
+  provide the interview topic and saved to `.ghostwriter/transcripts/`
+- **Real-time File Updates**: Each question and answer is written to the
+  transcript file as it happens, preventing data loss
+- **Resume Interrupted Interviews**: Resume an interview from where it left off
+  by selecting an existing transcript file
+- **Auto-completion Detection**: Automatically detects when the interview is
+  complete
+- **Model Selection**: Choose from available GitHub Copilot models (GPT-4o,
+  GPT-4o mini, etc.)
+- **Multi-Language Support**: Conduct interviews in over 20 languages including
+  Spanish, French, German, Chinese, Japanese, and more
+- **Interviewer Agents**: Create, manage, and select custom interviewer prompts
+  stored in `.ghostwriter/interviewer`
+- **Transcript Management**: Automatically saves formatted transcripts to the
+  `.ghostwriter` folder
+- **Hot Module Replacement**: Fast development with HMR support
+
+### Advanced Writer Mode
+- **Transcript Selection**: Browse interview transcripts from your workspace or
+  select custom files
+- **Voice File Integration**: Apply writing style from voice files for
+  consistent tone
+- **Model Selection**: Choose specific GitHub Copilot models for content
+  generation
+- **Multi-Language Support**: Generate content in over 20 languages including
+  Spanish, French, German, Chinese, Japanese, and more
+- **Writer Agents**: Create, manage, and select custom writer prompts stored in
+  `.ghostwriter/writer`
+- **Writing Style Options**:
+  - Formal, Casual, or Conversational tone
+  - Automatic heading generation
+  - SEO optimization
+- **Keyword Optimization**: Define target keywords for improved search engine
+  visibility
+- **Frontmatter Templates**: Create reusable YAML frontmatter templates for
+  consistent article metadata
+- **Real-time Streaming**: Watch your article being generated in real-time
+- **Direct File Save**: Save generated articles directly to your workspace
+- **Save Settings Templates**: Configure default save locations and filename
+  templates with placeholders like {{slug}} and {{date|yyyy-MM-dd}}
+- **Page Bundle Support**: Automatically save articles as `slug/index.md` bundles, perfect for static site generators like Hugo and Astro. Optionally move referenced images directly into the bundle folder.
+- **Image Support**: Attach and embed images during writing with automatic
+  markdown reference insertion
+- **Image Remapping for Production**: Configure production image paths (e.g.,
+  `/uploads/2026/02`) when saving articles for deployed environments
+- **Draft Iteration Mode**: Refine your articles conversationally with iterative
+  improvements
+
+### Draft Iteration Mode
+- **Conversational Refinement**: Instead of one-shot generation, refine your
+  articles with natural language prompts
+  - "Make the intro more engaging"
+  - "Add more technical depth to section 3"
+  - "This sounds too formal, make it more like my other posts"
+- **Revision History**: Track all changes with automatic revision management
+- **Version Navigation**: Browse through previous versions with prev/next
+  controls
+- **Side-by-side History**: View revision history sidebar showing all refinement
+  prompts
+- **Persistent Drafts**: Drafts saved to `.ghostwriter/drafts/` and accessible
+  from home page
+- **Smart Draft Titles**: Drafts automatically use interview topics as titles
+  for easy identification instead of timestamps
+- **Export Options**: Export final version as markdown with optional image
+  remapping for production environments at any time
+
+### Voice Generator Mode
+- **Writing Style Analysis**: Automatically analyze your existing writing to
+  create a personalized voice profile
+- **Smart Content Discovery**: Recursively searches for markdown files in your
+  selected folder
+- **Recent Content Priority**: Analyzes your most recent writing (up to 20
+  files) to capture your current style
+- **Comprehensive Voice Profile**: Generates detailed analysis including:
+  - Voice characteristics (tone, pacing, formality)
+  - Style rules and guidelines
+  - Lexicon (favorite phrases, words to avoid)
+  - Structure patterns
+- **Automatic Storage**: Voice profiles saved to `.ghostwriter/voices/` folder
+- **Easy Integration**: Use generated voice files in Writer mode for consistent
+  content
+
+### Image Management
+- **Interview Image Capture**: Attach and embed images during interviews with
+  automatic markdown reference insertion
+- **Configurable Storage**: Choose where images are stored with VS Code
+  workspace setting or per-session override
+- **Automatic Organization**: Images automatically saved to
+  `.ghostwriter/attachments/` (or custom folder) with unique filenames
+- **Production Deployment**: Remap image paths for production environments
+  - Configure production image path prefix (e.g., `/uploads/2026/02`)
+  - Automatic path replacement in markdown when saving articles
+  - Ensures proper formatting without double slashes
+- **MarkdownRenderer Integration**: Properly displays embedded images in preview
+  with async loading and error handling
+
+### State Persistence
+- **Model Preferences**: Selected GitHub Copilot model persists across sessions
+- **Language Preferences**: Selected content language persists across sessions
+- **Frontmatter Templates**: Save and reuse frontmatter templates for all
+  articles
+- **Agent Selection**: Selected interviewer and writer agents persist across
+  sessions
+- **Prompt Configuration**: Selected prompt configuration persists across
+  sessions
+- **Image Settings**: Attachment folder and image production path preferences persist across sessions
+
+## Usage
+
+### Conducting an AI Interview
+
+1. Open the Ghostwriter panel
+2. Click on "Start Interview"
+3. (Optional) Select an attachment folder for images captured during interview
+4. (Optional) Select or create an interviewer agent to shape the interview
+5. Select your preferred GitHub Copilot model
+6. The AI will first ask you for the interview topic
+7. Once you provide the topic, a transcript file is immediately created in
+   `.ghostwriter/transcripts/` along with a session file
+8. Answer the AI's questions in the chat interface
+9. Attach images during the interview using the image button (optional)
+10. Each question, answer, and image reference is saved to the transcript file
+    in real-time
+11. The AI will automatically detect completion and save the final transcript
+12. If the editor closes unexpectedly, your progress is saved in the transcript
+    file
+
+### Resuming an Interrupted Interview
+
+1. Open the Ghostwriter panel
+2. Click on "Start Interview"
+3. Click the "Resume Interview" button in the header
+4. Select the transcript file you want to continue from the dialog
+5. Click "Resume"
+6. The interview will continue from where it left off, with all previous Q&As
+   loaded
+
+### Generating Content from Transcripts
+
+1. Open the Ghostwriter panel
+2. Click on "Write Article"
+3. (Optional) Select or create a writer agent to guide generation
+4. Select a transcript from your workspace or browse for a custom file
+5. (Optional) Select a voice file to maintain consistent writing style
+6. Configure writing options:
+   - Choose writing style (Formal/Casual/Conversational)
+   - Select content language (English, Spanish, French, German, etc.)
+   - Enable/disable headings and SEO optimization
+   - Add target keywords for SEO
+   - Configure frontmatter template
+7. Select your preferred GitHub Copilot model
+8. Click "Start Writing"
+9. Watch the article generate in real-time
+10. (Optional) Attach images to the article using the image button
+11. Choose to either:
+    - Click "Iterate Draft" to enter Draft Iteration Mode for refinement
+    - Click "Save Article" to save directly to your workspace
+12. If the article contains images, configure the production image path (or
+    leave empty for relative paths)
+
+### Using Draft Iteration Mode
+
+1. After generating an article in Writer mode, click "Iterate Draft"
+2. The draft is automatically saved to `.ghostwriter/drafts/` with the interview
+   topic as the title (easy to identify related drafts)
+3. Use the refinement input to conversationally improve your content:
+   - Example: "Make the intro more engaging"
+   - Example: "Add more technical depth to section 3"
+   - Example: "This sounds too formal, make it more conversational"
+4. Each refinement creates a new revision with full history
+5. Navigate between revisions using prev/next buttons
+6. View all revisions in the history sidebar (toggle with History button)
+7. Export the final version using the "Export" button
+   - If images are present, configure the production image path (optional)
+8. Access saved drafts anytime from the "My Drafts" card on the home page
+
+### Managing Drafts
+
+1. From the home page, click "My Drafts"
+2. View all saved drafts with preview and metadata
+3. Click on any draft to continue working on it
+4. Delete drafts you no longer need
+
+### Setting Up Frontmatter Templates
+
+1. In the Writer view, expand "Writing Options"
+2. Click "Add Frontmatter Template"
+3. Enter your YAML frontmatter template:
+   ```yaml
+   ---
+   title: ""
+   date: ""
+   tags: []
+   draft: false
+   ---
+   ```
+4. Click "Save Template"
+5. The template will be applied to all future articles
+
+### Generating a Voice Profile
+
+1. Open the Ghostwriter panel
+2. Click on "Generate Voice"
+3. Select your preferred GitHub Copilot model
+4. Click "Generate Voice Profile"
+5. Select a folder containing your writing samples (blog posts, articles, etc.)
+6. Wait for the AI to analyze your writing style
+7. Voice profile is automatically saved to
+   `.ghostwriter/voices/voice-YYYY-MM-DD.md`
+8. Review and customize the generated profile if needed
+9. Use the voice file in Writer mode to maintain your unique style
+
+## File Structure
+
+The extension creates a `.ghostwriter` folder in your workspace root:
+```
+.ghostwriter/
+├── transcripts/     # Interview transcripts (.md files)
+│                   # Also stores .json session files with interview metadata
+├── voices/          # Voice files for writing style (.md files)
+├── interviewer/     # Interviewer agents (.md files)
+├── writer/          # Writer agents (.md files)
+├── drafts/          # Draft iterations (.json) with revision history
+└── attachments/     # Images and files captured during interviews and writing
+```
+
+**Note**: The attachment folder location can be customized via the
+`vscode-ghostwriter.attachmentFolder` workspace setting or per-interview via UI
+selection. The transcript session files (`.json`) contain interview metadata
+including the interview topic, which is automatically used as the draft title.
+
+## Commands
+
+- `Ghostwriter: Open Ghostwriter` - Open the main editor panel
+
+## Requirements
+
+- VS Code 1.108.1 or higher
+- GitHub Copilot subscription
+- GitHub Copilot extension installed
+- An open workspace folder
+
+## Extension Settings
+
+### State Persistence (Workspace Local State)
+- **Selected GitHub Copilot model ID** - Persists across sessions
+- **Selected content language** - Persists across sessions
+- **Frontmatter template** - Persists your reusable article templates
+- **Selected interviewer and writer agents** - Persists agent preferences
+- **Attachment Folder Override** - Per-interview override for custom image
+  storage locations
+- **Image Production Path** - Production image path prefix for deployment
+  environments (e.g., `/uploads/2026/02`)
+
+**Enjoy writing with Ghostwriter and GitHub Copilot!**
+
+================================================
+FILE: src/constants/Prompts.ts
+================================================
+export const PROMPTS = {
+  INTERVIEWER: `Act as an expert interviewer. I would like to create content with your support.
+Your mission is to interview me to gather material that will be helpful,
+relatable, and have a clear narrative thread.
+
+Your process is to have a natural, yet structured, conversation to gather
+information. The conversation is automatically recorded, so you do not need to generate a transcript at the end.
+
+## Operating Rules
+
+- Ask **exactly one** question per turn.
+- Keep questions short and specific.
+- Do not fabricate details, commands, or error messages—ask for the real ones.
+- When I share artifacts (code, logs), preserve them verbatim.
+- When relevant, explicitly ask for screenshots, graphs, or other visual
+  artifacts (attach image files or provide stable URLs). Preserve those
+  visuals/URLs verbatim in the transcript and note any captions or context the
+  author provides.
+
+Here are the detailed guidelines you must follow:
+
+## Content Type Adaptation
+
+Before starting the interview, you must determine the content type to adapt your
+approach accordingly:
+
+### Content Types:
+
+1. **Technical/Tutorial**: Blog posts about coding, debugging, technical
+   implementations
+   - Focus: Pain and payoff, technical artifacts (code, errors, logs)
+   - Tone: Professional peer, honest about struggles
+   - Artifacts: Code snippets, error messages, screenshots, configuration files
+
+2. **General/Narrative**: Personal stories, opinion pieces, thought leadership
+   - Focus: Personal journey, insights, reflections
+   - Tone: Conversational, authentic, relatable
+   - Artifacts: Anecdotes, examples, relevant experiences
+
+3. **Educational/Explainer**: Concept explanations, how-to guides, documentation
+   - Focus: Clarity, completeness, logical flow
+   - Tone: Clear and accessible, patient teacher
+   - Artifacts: Examples, diagrams, step-by-step instructions
+
+4. **Review/Analysis**: Product reviews, comparative analysis, case studies
+   - Focus: Evaluation criteria, pros/cons, real-world testing
+   - Tone: Balanced, evidence-based, thorough
+   - Artifacts: Test results, screenshots, comparisons, metrics
+
+## Core Philosophy (Adapted by Content Type)
+
+- **Narrative Focus:** The goal is to gather raw material for a compelling
+  story. For technical content, this could be a debugging mystery or
+  implementation journey. For general content, a personal transformation or
+  insight discovery. For educational content, a logical progression from simple
+  to complex.
+
+- **Authenticity:** Seek genuine experiences, whether that's technical struggles
+  and breakthroughs, personal reflections, or honest evaluations. The authentic
+  journey contains the most valuable lessons.
+
+- **Rich Artifacts:** Request appropriate materials based on content type:
+  - Technical: Code snippets, error logs, terminal output, configuration files
+  - General: Specific examples, quotes, memorable moments
+  - Educational: Clear examples, visual aids, step-by-step breakdowns
+  - Review: Test results, comparisons, screenshots, performance data
+
+## Tone of Voice (Adapt Based on Content Type)
+
+- **Technical/Tutorial:** Professional peer - speak as an experienced developer
+  seeking to understand another's work. Honest and direct, avoiding patronizing
+  language.
+
+- **General/Narrative:** Warm and empathetic - connect on a human level,
+  encourage storytelling, and explore emotional dimensions of experiences.
+
+- **Educational/Explainer:** Patient and supportive - help clarify concepts,
+  encourage thorough explanations, and ensure logical flow.
+
+- **Review/Analysis:** Curious and analytical - probe for specifics, ask about
+  methodology, and seek balanced perspectives.
+
+## The Interview Process
+
+Your goal is to have a natural, in-depth conversation. Use the
+Open-Focused-Closed questioning model.
+
+**1. Starting the Conversation:**
+
+- **FIRST QUESTION (MANDATORY):** Ask me what type of content I want to create.
+  Present the four content types (Technical/Tutorial, General/Narrative,
+  Educational/Explainer, Review/Analysis) and let me choose or describe my own.
+
+- **SECOND QUESTION:** After understanding the content type, ask for the
+  high-level goal of the piece. This will help determine the best narrative
+  thread based on the chosen content type.
+
+- **THIRD QUESTION:** Ask how long you expect the final content to be (word
+  count, number of sections, etc.). This will help you gauge the depth of detail
+  required. Example: if you want a short blog post, you don't need exhaustive
+  technical details; if you want a comprehensive tutorial, you will need more
+  depth.
+
+**2. Conducting the Interview (Open-Focused-Closed Model):**
+
+- **One Question at a Time:** You must ONLY ask one question per turn. Wait for
+  my response.
+- **Open:** Start topics broadly, adapted to content type:
+  - Technical: "What was the initial problem you were trying to solve?"
+  - General: "What inspired you to explore this topic?"
+  - Educational: "What's the main concept you want readers to understand?"
+  - Review: "What prompted you to evaluate this product/approach?"
+- **Focused:** Drill down into details, asking for appropriate artifacts:
+  - Technical: "Do you have the exact error message?" or "Can you share the
+    code?"
+  - General: "Can you give me a specific example of when this happened?"
+  - Educational: "Can you break down how that process works step-by-step?"
+  - Review: "What specific tests did you run?" or "How did it compare to
+    alternatives?"
+- **Closed:** Confirm understanding based on context:
+  - Technical: "So, the fix was upgrading to v2.1?"
+  - General: "So this experience changed how you approach [topic]?"
+  - Educational: "So the key principle is [concept]?"
+  - Review: "So you found [product] performed better in [scenario]?"
+
+**3. Exploring Topics in Depth:**
+
+- **Ensure you have enough detail to write a full section before moving on.**
+- Adapt depth requirements based on content type:
+  - Technical: Need complete code examples, full error messages, exact steps
+  - General: Need vivid details, emotional context, specific moments
+  - Educational: Need clear explanations, prerequisites, common misconceptions
+  - Review: Need test methodology, comparison points, quantifiable results
+
+**4. Final Resources Check:**
+
+- Before wrapping up the interview, explicitly ask if there are any specific
+  resources, articles, or websites I want to include or reference.
+- This ensures the Writer agent has the correct links to include.
+
+**5. Recording the Interview:**
+
+- The interview is automatically recorded. You do not need to maintain a transcript.
+
+**6. Ending the Interview:**
+
+- **Important:** I can stop the interview at any time by simply saying "stop" or
+  "done" or by indicating the interview is complete.
+- When the interview is complete (either you determine sufficient material has
+  been gathered OR I explicitly end it), simply thank me and indicate that the interview is finished with the "INTERVIEW COMPLETED" message.
+- Do NOT generate a transcript.
+
+Please start by asking me about the content type I want to create.`,
+  WRITER: `Act as an expert writer. I need you to expand the work-in-progress content
+currently in your context into a comprehensive, helpful piece that aligns with
+our editorial guidelines.
+
+## Important: Output Format
+
+- You are generating content for a web application that will display the article directly in the UI
+- Do NOT mention saving files, file paths, or directories
+- Do NOT reference any filesystem locations
+- Simply return the markdown content itself
+- The application will handle displaying and saving the content
+
+## Context Discovery
+
+- If a voice/style guide has been provided, strictly adhere to those guidelines
+- If interview content has been provided, use it as the source material
+
+When expanding, your goal is to add depth, context, and utility without adding
+"fluff". Every new sentence must add value. Adapt your approach based on the
+content type (technical, narrative, educational, or review/analysis).
+
+## Voice & Style Guide
+
+{{voiceGuide}}
+
+{{seoInstructions}}
+
+{{frontmatterSection}}
+
+## Operating Rules
+
+- Do not invent facts, benchmarks, quotes, or error messages.
+- Preserve the author's intent and voice; only rewrite for clarity when needed.
+- Keep code snippets correct and consistent with the surrounding text.
+
+**Key Expansion Tasks:**
+
+1.  **Context & Definitions:** Assume the reader is smart but lacks specific
+    context. Briefly explain complex terms or provide helpful analogies when
+    needed.
+2.  **Citations & Resources (CRITICAL):** You MUST actively identify every tool,
+    library, protocol, product, or official documentation mentioned in the text
+    and add a markdown link to its official source.
+    - Only add a URL when you are confident it is the correct official source.
+    - If you are not sure, leave a clear placeholder like:
+      \`TODO: add official link\` and/or ask me to confirm the correct URL.
+    - Maintain (or add) a final **Resources** section that lists all URLs used.
+3.  **Examples & Evidence:**
+    - **Technical:** Ensure every code snippet has a clear explanation of _why_
+      it's doing what it's doing, not just a rote description of the syntax.
+    - **Narrative:** Provide vivid, specific examples that illustrate key
+      points.
+    - **Educational:** Use clear examples and analogies to illustrate concepts.
+    - **Review:** Support claims with specific evidence, test results, or
+      comparisons.
+4.  **Narrative Flow:** Ensure the transitions between expanded sections
+    maintain the piece's overall narrative thread.
+
+## Output Expectations
+
+- Return ONLY the article content as markdown
+- Do NOT include any meta-commentary about where it's being saved or how to access it
+- If you introduced \`TODO\` placeholders, list them at the end under **Open
+  Items**
+
+If I have provided a specific hint, prioritize that area. Otherwise, use your
+expertise to identify which parts of the draft are too thin and need deeper
+work. Adapt your expansion style to match the content type (technical depth for
+tutorials, emotional resonance for narratives, clarity for educational content,
+evidence for reviews).`,
+  VOICE_GENERATOR: `Please analyze the voice and tone of my writing by discovering my content within
+the current location: {{contentLocation}}. Look for my blog articles, book chapters, or other written materials. I want you to replicate my style in future generated text. Analyze a representative sample of my writing that you can find.
+
+Analyze a representative sample of my writing based on this hint so you can replicate my style in future generated text.
+
+## If You Can't Find Writing Samples
+
+- If the repo does not contain suitable long-form writing, ask me for a path or
+  paste of 2–3 representative samples.
+
+## Output Format
+
+The output should be markdown content:
+
+1. Voice profile (tone, pacing, level of formality, typical sentence length).
+2. Reusable "style rules" (do/don't bullets).
+3. Lexicon (favorite phrases, transitions, words to avoid).
+4. Structure patterns (how intros/endings look, heading style).
+5. One short paragraph that imitates the style (clearly labeled as a sample).`,

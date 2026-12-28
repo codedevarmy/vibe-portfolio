@@ -18,6 +18,7 @@ import {
   IconInnerShadowTop,
   IconPencilPlus,
   IconPhotoSpark,
+  IconWand,
 } from "@tabler/icons-react"
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
@@ -31,12 +32,45 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 
+  const isContentMakerActive =
+    pathname.startsWith("/admin/get-interviewed") ||
+    pathname.startsWith("/admin/generate-voice") ||
+    pathname.startsWith("/admin/write-article") ||
+    pathname.startsWith("/admin/my-draft")
+
   const navMain: AdminNavItem[] = [
     {
       title: "Dashboard",
       to: "/admin",
       icon: <IconDashboard />,
       active: pathname === "/admin" || pathname === "/admin/",
+    },
+    {
+      title: "Content Maker",
+      icon: <IconWand />,
+      active: isContentMakerActive,
+      items: [
+        {
+          title: "Get Interviewed",
+          to: "/admin/get-interviewed",
+          active: pathname.startsWith("/admin/get-interviewed"),
+        },
+        {
+          title: "Generate Voice",
+          to: "/admin/generate-voice",
+          active: pathname.startsWith("/admin/generate-voice"),
+        },
+        {
+          title: "Write Article",
+          to: "/admin/write-article",
+          active: pathname.startsWith("/admin/write-article"),
+        },
+        {
+          title: "My Draft",
+          to: "/admin/my-draft",
+          active: pathname.startsWith("/admin/my-draft"),
+        },
+      ],
     },
     {
       title: "Article Writer",

@@ -11,11 +11,19 @@ export function SiteHeader() {
 
   const title = pathname.startsWith("/admin/stats")
     ? "Stats"
-    : pathname.startsWith("/admin/article-writer")
-      ? "Article Writer"
-      : pathname.startsWith("/admin/generate-image")
-        ? "Generate Image"
-        : "Dashboard"
+    : pathname.startsWith("/admin/get-interviewed")
+      ? "Get Interviewed"
+      : pathname.startsWith("/admin/generate-voice")
+        ? "Generate Voice"
+        : pathname.startsWith("/admin/write-article")
+          ? "Write Article"
+          : pathname.startsWith("/admin/my-draft")
+            ? "My Draft"
+            : pathname.startsWith("/admin/article-writer")
+              ? "Article Writer"
+              : pathname.startsWith("/admin/generate-image")
+                ? "Generate Image"
+                : "Dashboard"
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

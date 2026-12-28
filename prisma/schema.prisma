@@ -17,6 +17,8 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  interviews    Interview[]
+  drafts        Draft[]
 
   @@unique([email])
   @@map("user")
@@ -69,3 +71,46 @@ model Verification {
   @@index([identifier])
   @@map("verification")
 }
+
+model Interview {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic        String
+  contentType  String?
+  status       String   @default("in_progress")
+  model        String   @default("gemini-4-hydrogen")
+  messages     Json     @default("[]")
+  transcriptMd String   @default("")
+  drafts       Draft[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+  @@map("interview")
+}
+
+model Draft {
+  id             String     @id @default(cuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviewId    String?
+  interview      Interview? @relation(fields: [interviewId], references: [id], onDelete: SetNull)
+  title          String
+  slug           String?
+  voiceFile      String?
+  style          String     @default("conversational")
+  seoEnabled     Boolean    @default(true)
+  targetKeywords String?
+  content        String     @default("")
+  revisions      Json       @default("[]")
+  status         String     @default("draft")
+  exportedPath   String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([userId, updatedAt])
+  @@index([interviewId])
+  @@map("draft")
+}
+

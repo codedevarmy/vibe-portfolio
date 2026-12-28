@@ -1,0 +1,878 @@
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { chat } from '@tanstack/ai';
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import {
+  DEFAULT_GEMINI_MODEL,
+  GEMINI_WRITER_MODELS,
+  getGeminiTextAdapter,
+  getProviderAvailability,
+} from '../lib/ai-adapters';
+import {
+  blogFrontmatterSchema,
+  blogSlugSchema,
+  getTodayIsoDate,
+  serializeMdxFile,
+  slugifyTopic,
+} from '../lib/blog-schema';
+import {
+  PROMPTS,
+  buildOpeningInterviewMessage,
+  buildVoiceSystemPrompt,
+  buildWriterSystemPrompt,
+  formatTranscriptMarkdown,
+  type StoredInterviewMessage,
+} from '../lib/ghostwriter-prompts';
+import { prisma } from '../lib/prisma';
+import { authMiddleware } from '../middleware/auth';
+import type { Prisma } from '../generated/prisma/client';
+
+const BLOGS_ROOT = path.resolve(process.cwd(), 'content', 'blogs');
+const VOICES_ROOT = path.resolve(process.cwd(), 'public', 'voices');
+
+const allowedGeminiIds = GEMINI_WRITER_MODELS.map((m) => m.id) as [string, ...string[]];
+const voiceFileNameSchema = z
+  .string()
+  .trim()
+  .min(4)
+  .max(120)
+  .regex(/^[a-z0-9][a-z0-9-]*\.md$/, 'Voice filename must be lowercase letters, numbers, hyphens, and end with .md');
+
+function resolveConfinedPath(baseDir: string, fileName: string): string {
+  const safeBase = path.resolve(baseDir);
+  const resolved = path.resolve(safeBase, fileName);
+  if (!resolved.startsWith(safeBase + path.sep)) {
+    throw new Error('Invalid file path.');
+  }
+  return resolved;
+}
+
+function resolveGeminiModel(requested?: string) {
+  return allowedGeminiIds.includes(requested ?? '')
+    ? (requested as (typeof GEMINI_WRITER_MODELS)[number]['id'])
+    : DEFAULT_GEMINI_MODEL;
+}
+
+function parseStoredMessages(raw: Prisma.JsonValue): StoredInterviewMessage[] {
+  if (!Array.isArray(raw)) return [];
+  const items: StoredInterviewMessage[] = [];
+  for (const entry of raw) {
+    if (
+      entry &&
+      typeof entry === 'object' &&
+      !Array.isArray(entry) &&
+      (entry.role === 'assistant' || entry.role === 'user') &&
+      typeof entry.content === 'string'
+    ) {
+      items.push({
+        role: entry.role,
+        content: entry.content,
+        timestamp: typeof entry.timestamp === 'string' ? entry.timestamp : '',
+      });
+    }
+  }
+  return items;
+}
+
+export interface DraftRevision {
+  id: string;
+  prompt: string;
+  content: string;
+  createdAt: string;
+}
+
+function parseStoredRevisions(raw: Prisma.JsonValue): DraftRevision[] {
+  if (!Array.isArray(raw)) return [];
+  const items: DraftRevision[] = [];
+  for (const entry of raw) {
+    if (
+      entry &&
+      typeof entry === 'object' &&
+      !Array.isArray(entry) &&
+      typeof entry.id === 'string' &&
+      typeof entry.content === 'string'
+    ) {
+      items.push({
+        id: entry.id,
+        prompt: typeof entry.prompt === 'string' ? entry.prompt : 'Initial draft',
+        content: entry.content,
+        createdAt: typeof entry.createdAt === 'string' ? entry.createdAt : '',
+      });
+    }
+  }
+  return items;
+}
+
+export interface SerializedInterview {
+  id: string;
+  topic: string;
+  contentType: string | null;
+  status: string;
+  model: string;
+  messages: StoredInterviewMessage[];
+  transcriptMd: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+function serializeInterview(row: {
+  id: string;
+  topic: string;
+  contentType: string | null;
+  status: string;
+  model: string;
+  messages: Prisma.JsonValue;
+  transcriptMd: string;
+  createdAt: Date;
+  updatedAt: Date;
+}): SerializedInterview {
+  return {
+    id: row.id,
+    topic: row.topic,
+    contentType: row.contentType,
+    status: row.status,
+    model: row.model,
+    messages: parseStoredMessages(row.messages),
+    transcriptMd: row.transcriptMd,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export interface SerializedDraft {
+  id: string;
+  interviewId: string | null;
+  title: string;
+  slug: string | null;
+  voiceFile: string | null;
+  style: string;
+  seoEnabled: boolean;
+  targetKeywords: string | null;
+  content: string;
+  revisions: DraftRevision[];
+  status: string;
+  exportedPath: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+function serializeDraft(row: {
+  id: string;
+  interviewId: string | null;
+  title: string;
+  slug: string | null;
+  voiceFile: string | null;
+  style: string;
+  seoEnabled: boolean;
+  targetKeywords: string | null;
+  content: string;
+  revisions: Prisma.JsonValue;
+  status: string;
+  exportedPath: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}): SerializedDraft {
+  return {
+    id: row.id,
+    interviewId: row.interviewId,
+    title: row.title,
+    slug: row.slug,
+    voiceFile: row.voiceFile,
+    style: row.style,
+    seoEnabled: row.seoEnabled,
+    targetKeywords: row.targetKeywords,
+    content: row.content,
+    revisions: parseStoredRevisions(row.revisions),
+    status: row.status,
+    exportedPath: row.exportedPath,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export interface VoiceProfileEntry {
+  fileName: string;
+  relativePath: string;
+  publicUrl: string;
+  content: string;
+  bytes: number;
+  updatedAt: string;
+}
+
+async function runGeminiText(options: {
+  model: string;
+  systemPrompts: string[];
+  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  threadId: string;
+}): Promise<string> {
+  const adapter = getGeminiTextAdapter(resolveGeminiModel(options.model));
+  const result = await chat({
+    adapter,
+    systemPrompts: options.systemPrompts,
+    messages: options.messages,
+    threadId: options.threadId,
+    stream: false,
+  });
+
+  return result.text.trim();
+}
+
+export const getContentMakerMetaFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async () => {
+    await fs.mkdir(BLOGS_ROOT, { recursive: true });
+    const blogEntries = await fs.readdir(BLOGS_ROOT, { withFileTypes: true });
+    const blogCount = blogEntries.filter((e) => e.isFile() && e.name.endsWith('.mdx')).length;
+
+    return {
+      providers: getProviderAvailability(),
+      geminiModels: GEMINI_WRITER_MODELS,
+      defaultModel: DEFAULT_GEMINI_MODEL,
+      blogSampleCount: blogCount,
+    };
+  });
+
+/* ============================================================================
+ * 1. GET INTERVIEWED (DB-backed Ghostwriter Interviewer)
+ * ============================================================================ */
+
+export const listInterviewsFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async ({ context }): Promise<SerializedInterview[]> => {
+    const rows = await prisma.interview.findMany({
+      where: { userId: context.user.id },
+      orderBy: { updatedAt: 'desc' },
+    });
+    return rows.map(serializeInterview);
+  });
+
+const idInputSchema = z.object({ id: z.string().trim().min(1) });
+
+export const getInterviewFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => idInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedInterview | null> => {
+    const row = await prisma.interview.findFirst({
+      where: { id: data.id, userId: context.user.id },
+    });
+    return row ? serializeInterview(row) : null;
+  });
+
+const createInterviewInputSchema = z.object({
+  topic: z.string().trim().min(3, 'Enter a topic of at least 3 characters').max(250),
+  contentType: z.string().trim().max(80).optional(),
+  model: z.string().optional(),
+});
+
+export const createInterviewFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => createInterviewInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedInterview> => {
+    const model = resolveGeminiModel(data.model);
+    const nowIso = new Date().toISOString();
+    const messages: StoredInterviewMessage[] = [
+      {
+        role: 'assistant',
+        content: buildOpeningInterviewMessage(data.topic),
+        timestamp: nowIso,
+      },
+    ];
+
+    const transcriptMd = formatTranscriptMarkdown({
+      topic: data.topic,
+      contentType: data.contentType ?? null,
+      status: 'in_progress',
+      messages,
+    });
+
+    const created = await prisma.interview.create({
+      data: {
+        userId: context.user.id,
+        topic: data.topic,
+        contentType: data.contentType ?? null,
+        status: 'in_progress',
+        model,
+        messages: messages as unknown as Prisma.InputJsonValue,
+        transcriptMd,
+      },
+    });
+
+    return serializeInterview(created);
+  });
+
+const sendMessageInputSchema = z.object({
+  interviewId: z.string().trim().min(1),
+  message: z.string().trim().min(1, 'Type your answer before sending').max(8000),
+  model: z.string().optional(),
+});
+
+function inferContentTypeFromText(text: string): string | null {
+  const lower = text.toLowerCase();
+  if (lower.includes('technical') || lower.includes('tutorial')) return 'Technical/Tutorial';
+  if (lower.includes('narrative') || lower.includes('general')) return 'General/Narrative';
+  if (lower.includes('educational') || lower.includes('explainer')) return 'Educational/Explainer';
+  if (lower.includes('review') || lower.includes('analysis')) return 'Review/Analysis';
+  return null;
+}
+
+export const sendInterviewMessageFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => sendMessageInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedInterview> => {
+    const existing = await prisma.interview.findFirst({
+      where: { id: data.interviewId, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Interview session not found.');
+    }
+
+    const currentMessages = parseStoredMessages(existing.messages);
+    const detectedType =
+      existing.contentType ??
+      (currentMessages.length <= 2 ? inferContentTypeFromText(data.message) : null);
+
+    const userMsg: StoredInterviewMessage = {
+      role: 'user',
+      content: data.message,
+      timestamp: new Date().toISOString(),
+    };
+    const nextWithUser = [...currentMessages, userMsg];
+
+    const lowerMsg = data.message.trim().toLowerCase();
+    const userRequestedStop = ['stop', 'done', 'finish', 'end interview'].includes(lowerMsg);
+
+    const selectedModel = resolveGeminiModel(data.model || existing.model);
+
+    let replyText: string;
+    if (userRequestedStop) {
+      replyText =
+        'Thank you for sharing those details! Your interview transcript has been saved and is ready for article generation. **INTERVIEW COMPLETED**';
+    } else {
+      replyText = await runGeminiText({
+        model: selectedModel,
+        systemPrompts: [
+          PROMPTS.INTERVIEWER,
+          `Interview Topic: ${existing.topic}${detectedType ? `\nContent Type: ${detectedType}` : ''}`,
+        ],
+        messages: nextWithUser.map((m) => ({ role: m.role, content: m.content })),
+        threadId: `interview-${existing.id}`,
+      });
+    }
+
+    const assistantMsg: StoredInterviewMessage = {
+      role: 'assistant',
+      content: replyText,
+      timestamp: new Date().toISOString(),
+    };
+    const updatedMessages = [...nextWithUser, assistantMsg];
+
+    const isCompleted =
+      userRequestedStop ||
+      existing.status === 'completed' ||
+      /INTERVIEW COMPLETED/i.test(replyText);
+
+    const nextStatus = isCompleted ? 'completed' : 'in_progress';
+    const transcriptMd = formatTranscriptMarkdown({
+      topic: existing.topic,
+      contentType: detectedType,
+      status: nextStatus,
+      messages: updatedMessages,
+    });
+
+    const updated = await prisma.interview.update({
+      where: { id: existing.id },
+      data: {
+        contentType: detectedType,
+        status: nextStatus,
+        model: selectedModel,
+        messages: updatedMessages as unknown as Prisma.InputJsonValue,
+        transcriptMd,
+      },
+    });
+
+    return serializeInterview(updated);
+  });
+
+export const completeInterviewFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => idInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedInterview> => {
+    const existing = await prisma.interview.findFirst({
+      where: { id: data.id, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Interview session not found.');
+    }
+
+    const messages = parseStoredMessages(existing.messages);
+    const transcriptMd = formatTranscriptMarkdown({
+      topic: existing.topic,
+      contentType: existing.contentType,
+      status: 'completed',
+      messages,
+    });
+
+    const updated = await prisma.interview.update({
+      where: { id: existing.id },
+      data: { status: 'completed', transcriptMd },
+    });
+
+    return serializeInterview(updated);
+  });
+
+export const deleteInterviewFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => idInputSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const existing = await prisma.interview.findFirst({
+      where: { id: data.id, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Interview session not found.');
+    }
+    await prisma.interview.delete({ where: { id: existing.id } });
+    return { deletedId: existing.id };
+  });
+
+/* ============================================================================
+ * 2. GENERATE VOICE (Saved under public/voices/*.md)
+ * ============================================================================ */
+
+export const listVoiceProfilesFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async (): Promise<VoiceProfileEntry[]> => {
+    await fs.mkdir(VOICES_ROOT, { recursive: true });
+    const entries = await fs.readdir(VOICES_ROOT, { withFileTypes: true });
+    const mdFiles = entries.filter((e) => e.isFile() && e.name.endsWith('.md'));
+
+    const profiles: VoiceProfileEntry[] = [];
+    for (const file of mdFiles) {
+      const fullPath = resolveConfinedPath(VOICES_ROOT, file.name);
+      const [content, stat] = await Promise.all([
+        fs.readFile(fullPath, 'utf8'),
+        fs.stat(fullPath),
+      ]);
+      profiles.push({
+        fileName: file.name,
+        relativePath: `public/voices/${file.name}`,
+        publicUrl: `/voices/${file.name}`,
+        content,
+        bytes: stat.size,
+        updatedAt: stat.mtime.toISOString(),
+      });
+    }
+
+    return profiles.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  });
+
+const generateVoiceInputSchema = z.object({
+  profileName: z.string().trim().max(80).optional(),
+  extraSamples: z.string().trim().max(15000).optional(),
+  useLocalBlogs: z.boolean().default(true),
+  model: z.string().optional(),
+});
+
+export const generateVoiceProfileFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => generateVoiceInputSchema.parse(input))
+  .handler(async ({ data }): Promise<VoiceProfileEntry & { sampleCount: number }> => {
+    const samples: string[] = [];
+
+    if (data.useLocalBlogs) {
+      await fs.mkdir(BLOGS_ROOT, { recursive: true });
+      const entries = await fs.readdir(BLOGS_ROOT, { withFileTypes: true });
+      const mdxFiles = entries
+        .filter((e) => e.isFile() && /\.(mdx|md)$/.test(e.name))
+        .slice(0, 20);
+
+      for (const file of mdxFiles) {
+        const filePath = resolveConfinedPath(BLOGS_ROOT, file.name);
+        const raw = await fs.readFile(filePath, 'utf8');
+        samples.push(`--- SAMPLE: ${file.name} ---\n${raw.slice(0, 3000)}`);
+      }
+    }
+
+    if (data.extraSamples?.trim()) {
+      samples.push(`--- AUTHOR PASTED SAMPLES ---\n${data.extraSamples.trim()}`);
+    }
+
+    if (samples.length === 0) {
+      throw new Error(
+        'No writing samples found. Enable local blog scanning or paste 2–3 writing samples first.'
+      );
+    }
+
+    const selectedModel = resolveGeminiModel(data.model);
+    const voiceMarkdown = await runGeminiText({
+      model: selectedModel,
+      systemPrompts: [buildVoiceSystemPrompt('content/blogs')],
+      messages: [
+        {
+          role: 'user',
+          content: [
+            `Analyze the following ${samples.length} writing sample(s) and generate a reusable voice & style profile in Markdown following the required 5-section format:`,
+            '',
+            samples.join('\n\n'),
+          ].join('\n'),
+        },
+      ],
+      threadId: `voice-${randomUUID()}`,
+    });
+
+    await fs.mkdir(VOICES_ROOT, { recursive: true });
+    const baseSlug = data.profileName?.trim()
+      ? slugifyTopic(data.profileName.trim())
+      : `voice-${getTodayIsoDate()}`;
+    const fileName = baseSlug.endsWith('.md') ? baseSlug : `${baseSlug}.md`;
+    const safeFileName = voiceFileNameSchema.parse(fileName);
+    const targetPath = resolveConfinedPath(VOICES_ROOT, safeFileName);
+    await fs.writeFile(targetPath, voiceMarkdown + '\n', 'utf8');
+
+    const stat = await fs.stat(targetPath);
+
+    return {
+      fileName: safeFileName,
+      relativePath: `public/voices/${safeFileName}`,
+      publicUrl: `/voices/${safeFileName}`,
+      content: voiceMarkdown,
+      bytes: stat.size,
+      updatedAt: stat.mtime.toISOString(),
+      sampleCount: samples.length,
+    };
+  });
+
+const deleteVoiceInputSchema = z.object({
+  fileName: voiceFileNameSchema,
+});
+
+export const deleteVoiceProfileFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => deleteVoiceInputSchema.parse(input))
+  .handler(async ({ data }) => {
+    const targetPath = resolveConfinedPath(VOICES_ROOT, data.fileName);
+    await fs.unlink(targetPath);
+    return { deletedFileName: data.fileName };
+  });
+
+/* ============================================================================
+ * 3. WRITE ARTICLE (Takes interview from DB + optional voice from public/voices)
+ * ============================================================================ */
+
+const writeArticleInputSchema = z.object({
+  interviewId: z.string().trim().min(1, 'Select an interview transcript'),
+  voiceFile: z.string().trim().optional(),
+  style: z.enum(['formal', 'casual', 'conversational']).default('conversational'),
+  seoEnabled: z.boolean().default(true),
+  targetKeywords: z.string().trim().max(400).optional(),
+  customHint: z.string().trim().max(2000).optional(),
+  model: z.string().optional(),
+});
+
+export const generateFromTranscriptFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => writeArticleInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedDraft> => {
+    const interview = await prisma.interview.findFirst({
+      where: { id: data.interviewId, userId: context.user.id },
+    });
+    if (!interview) {
+      throw new Error('Selected interview transcript was not found.');
+    }
+
+    let voiceGuide: string | null = null;
+    let savedVoiceFile: string | null = null;
+    if (data.voiceFile && data.voiceFile !== 'none') {
+      const safeVoiceName = voiceFileNameSchema.parse(data.voiceFile);
+      const voicePath = resolveConfinedPath(VOICES_ROOT, safeVoiceName);
+      try {
+        voiceGuide = await fs.readFile(voicePath, 'utf8');
+        savedVoiceFile = safeVoiceName;
+      } catch {
+        voiceGuide = null;
+      }
+    }
+
+    const selectedModel = resolveGeminiModel(data.model || interview.model);
+    const systemPrompt = buildWriterSystemPrompt({
+      voiceGuide,
+      style: data.style,
+      seoEnabled: data.seoEnabled,
+      targetKeywords: data.targetKeywords,
+      contentType: interview.contentType,
+    });
+
+    const userPrompt = [
+      `Write a complete, polished markdown article from the following interview transcript.`,
+      data.customHint ? `Author hint / emphasis: ${data.customHint}` : null,
+      '',
+      interview.transcriptMd,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const articleMarkdown = await runGeminiText({
+      model: selectedModel,
+      systemPrompts: [systemPrompt],
+      messages: [{ role: 'user', content: userPrompt }],
+      threadId: `writer-${interview.id}-${randomUUID()}`,
+    });
+
+    const initialRevision: DraftRevision = {
+      id: randomUUID(),
+      prompt: data.customHint
+        ? `Initial draft from interview (${data.customHint})`
+        : 'Initial draft generated from interview transcript',
+      content: articleMarkdown,
+      createdAt: new Date().toISOString(),
+    };
+
+    const draft = await prisma.draft.create({
+      data: {
+        userId: context.user.id,
+        interviewId: interview.id,
+        title: interview.topic,
+        slug: slugifyTopic(interview.topic),
+        voiceFile: savedVoiceFile,
+        style: data.style,
+        seoEnabled: data.seoEnabled,
+        targetKeywords: data.targetKeywords || null,
+        content: articleMarkdown,
+        revisions: [initialRevision] as unknown as Prisma.InputJsonValue,
+        status: 'draft',
+      },
+    });
+
+    return serializeDraft(draft);
+  });
+
+/* ============================================================================
+ * 4. MY DRAFT (DB-backed Draft Library & Conversational Refinement)
+ * ============================================================================ */
+
+export const listDraftsFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async ({ context }): Promise<SerializedDraft[]> => {
+    const rows = await prisma.draft.findMany({
+      where: { userId: context.user.id },
+      orderBy: { updatedAt: 'desc' },
+    });
+    return rows.map(serializeDraft);
+  });
+
+export const getDraftFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => idInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedDraft | null> => {
+    const row = await prisma.draft.findFirst({
+      where: { id: data.id, userId: context.user.id },
+    });
+    return row ? serializeDraft(row) : null;
+  });
+
+const saveDraftContentSchema = z.object({
+  draftId: z.string().trim().min(1),
+  title: z.string().trim().min(2).max(200),
+  content: z.string().trim().min(1),
+  saveAsRevision: z.boolean().default(false),
+  revisionLabel: z.string().trim().max(200).optional(),
+});
+
+export const saveDraftContentFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => saveDraftContentSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedDraft> => {
+    const existing = await prisma.draft.findFirst({
+      where: { id: data.draftId, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Draft not found.');
+    }
+
+    const currentRevisions = parseStoredRevisions(existing.revisions);
+    const nextRevisions = data.saveAsRevision
+      ? [
+          ...currentRevisions,
+          {
+            id: randomUUID(),
+            prompt: data.revisionLabel || 'Manual edit saved',
+            content: data.content,
+            createdAt: new Date().toISOString(),
+          },
+        ]
+      : currentRevisions;
+
+    const updated = await prisma.draft.update({
+      where: { id: existing.id },
+      data: {
+        title: data.title,
+        content: data.content,
+        revisions: nextRevisions as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    return serializeDraft(updated);
+  });
+
+const refineDraftInputSchema = z.object({
+  draftId: z.string().trim().min(1),
+  instruction: z.string().trim().min(3, 'Enter a refinement instruction').max(2000),
+  model: z.string().optional(),
+});
+
+export const refineDraftFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => refineDraftInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedDraft> => {
+    const existing = await prisma.draft.findFirst({
+      where: { id: data.draftId, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Draft not found.');
+    }
+
+    let voiceGuide: string | null = null;
+    if (existing.voiceFile) {
+      try {
+        const voicePath = resolveConfinedPath(VOICES_ROOT, existing.voiceFile);
+        voiceGuide = await fs.readFile(voicePath, 'utf8');
+      } catch {
+        voiceGuide = null;
+      }
+    }
+
+    const selectedModel = resolveGeminiModel(data.model);
+    const refined = await runGeminiText({
+      model: selectedModel,
+      systemPrompts: [
+        buildWriterSystemPrompt({
+          voiceGuide,
+          style:
+            existing.style === 'formal' || existing.style === 'casual'
+              ? existing.style
+              : 'conversational',
+          seoEnabled: existing.seoEnabled,
+          targetKeywords: existing.targetKeywords,
+        }),
+        'You are refining an existing markdown draft. Apply the author instruction cleanly while preserving accurate details, code snippets, and links. Return ONLY the full updated markdown article.',
+      ],
+      messages: [
+        {
+          role: 'user',
+          content: `Current Draft:\n\n${existing.content}\n\n---\n\nRefinement Instruction:\n${data.instruction}`,
+        },
+      ],
+      threadId: `draft-refine-${existing.id}-${randomUUID()}`,
+    });
+
+    const currentRevisions = parseStoredRevisions(existing.revisions);
+    const newRevision: DraftRevision = {
+      id: randomUUID(),
+      prompt: data.instruction,
+      content: refined,
+      createdAt: new Date().toISOString(),
+    };
+
+    const updated = await prisma.draft.update({
+      where: { id: existing.id },
+      data: {
+        content: refined,
+        revisions: [...currentRevisions, newRevision] as unknown as Prisma.InputJsonValue,
+      },
+    });
+
+    return serializeDraft(updated);
+  });
+
+export const deleteDraftFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => idInputSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const existing = await prisma.draft.findFirst({
+      where: { id: data.id, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Draft not found.');
+    }
+    await prisma.draft.delete({ where: { id: existing.id } });
+    return { deletedId: existing.id };
+  });
+
+const exportDraftInputSchema = z.object({
+  draftId: z.string().trim().min(1),
+  slug: blogSlugSchema,
+  summary: z.string().trim().min(15).max(300),
+  kicker: z.string().trim().min(2).max(40).default('ENGINEERING NOTE'),
+  categoryLabel: z.string().trim().min(2).max(40).default('ENGINEERING'),
+  topics: z.array(z.enum(['genai', 'nextjs', 'a11y', 'backend'])).min(1).default(['genai']),
+  stackTags: z.array(z.string().min(1)).min(1).default(['TypeScript']),
+  draftMode: z.boolean().default(true),
+  overwrite: z.boolean().default(false),
+});
+
+export const exportDraftToMdxFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => exportDraftInputSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const existing = await prisma.draft.findFirst({
+      where: { id: data.draftId, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Draft not found.');
+    }
+
+    await fs.mkdir(BLOGS_ROOT, { recursive: true });
+    const fileName = `${data.slug}.mdx`;
+    const targetPath = resolveConfinedPath(BLOGS_ROOT, fileName);
+
+    if (!data.overwrite) {
+      try {
+        await fs.access(targetPath);
+        throw new Error(
+          `File "content/blogs/${fileName}" already exists. Choose another slug or enable overwrite.`
+        );
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+          throw err;
+        }
+      }
+    }
+
+    const frontmatter = blogFrontmatterSchema.parse({
+      title: existing.title,
+      seoTitle: `${existing.title} — Abhijit Karmakar`.slice(0, 80),
+      seoDescription: data.summary.slice(0, 200),
+      summary: data.summary,
+      kicker: data.kicker.toUpperCase(),
+      categoryLabel: data.categoryLabel.toUpperCase(),
+      topics: data.topics,
+      date: getTodayIsoDate(),
+      draft: data.draftMode,
+      views: 0,
+      featured: false,
+      stackTags: data.stackTags,
+      footerTags: data.stackTags.slice(0, 2).join(' · '),
+      author: 'Abhijit Karmakar',
+      hasSmartWealthPreview: false,
+    });
+
+    const mdxContent = serializeMdxFile(frontmatter, existing.content);
+    await fs.writeFile(targetPath, mdxContent, 'utf8');
+
+    const relativePath = `content/blogs/${fileName}`;
+    await prisma.draft.update({
+      where: { id: existing.id },
+      data: {
+        slug: data.slug,
+        status: 'exported',
+        exportedPath: relativePath,
+      },
+    });
+
+    return {
+      slug: data.slug,
+      relativePath,
+      bytes: Buffer.byteLength(mdxContent, 'utf8'),
+    };
+  });
