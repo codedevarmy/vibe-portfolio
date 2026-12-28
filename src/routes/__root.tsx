@@ -5,6 +5,7 @@ import {
   Link,
   Outlet,
   Scripts,
+  useRouterState,
 } from '@tanstack/react-router';
 import { Header } from '../components/Header';
 import { PortfolioProvider } from '../context/PortfolioContext';
@@ -63,12 +64,15 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdminRoute = pathname.startsWith('/admin');
+
   return (
     <RootDocument>
       <TooltipProvider>
         <PortfolioProvider>
           <div className="min-h-screen bg-background text-foreground">
-            <Header />
+            {!isAdminRoute && <Header />}
             <Outlet />
           </div>
         </PortfolioProvider>
