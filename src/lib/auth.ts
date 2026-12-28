@@ -20,6 +20,7 @@ const trustedOrigins = Array.from(
       process.env.APP_URL,
       process.env.BETTER_AUTH_URL,
       'http://localhost:3000',
+      'https://ais-dev-o5wjnpdqu4f4gfpevdpvgj-328047230762.asia-southeast1.run.app'
     ].filter((origin): origin is string => Boolean(origin))
   )
 );
