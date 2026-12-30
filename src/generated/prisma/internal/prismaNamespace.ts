@@ -402,7 +402,9 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   Interview: 'Interview',
-  Draft: 'Draft'
+  Draft: 'Draft',
+  WriterAgent: 'WriterAgent',
+  WriterConfig: 'WriterConfig'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "interview" | "draft"
+    modelProps: "user" | "session" | "account" | "verification" | "interview" | "draft" | "writerAgent" | "writerConfig"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -866,6 +868,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    WriterAgent: {
+      payload: Prisma.$WriterAgentPayload<ExtArgs>
+      fields: Prisma.WriterAgentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WriterAgentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WriterAgentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>
+        }
+        findFirst: {
+          args: Prisma.WriterAgentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WriterAgentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>
+        }
+        findMany: {
+          args: Prisma.WriterAgentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>[]
+        }
+        create: {
+          args: Prisma.WriterAgentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>
+        }
+        createMany: {
+          args: Prisma.WriterAgentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WriterAgentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>[]
+        }
+        delete: {
+          args: Prisma.WriterAgentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>
+        }
+        update: {
+          args: Prisma.WriterAgentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>
+        }
+        deleteMany: {
+          args: Prisma.WriterAgentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WriterAgentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WriterAgentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>[]
+        }
+        upsert: {
+          args: Prisma.WriterAgentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterAgentPayload>
+        }
+        aggregate: {
+          args: Prisma.WriterAgentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWriterAgent>
+        }
+        groupBy: {
+          args: Prisma.WriterAgentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WriterAgentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WriterAgentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WriterAgentCountAggregateOutputType> | number
+        }
+      }
+    }
+    WriterConfig: {
+      payload: Prisma.$WriterConfigPayload<ExtArgs>
+      fields: Prisma.WriterConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WriterConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WriterConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.WriterConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WriterConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>
+        }
+        findMany: {
+          args: Prisma.WriterConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>[]
+        }
+        create: {
+          args: Prisma.WriterConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>
+        }
+        createMany: {
+          args: Prisma.WriterConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WriterConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.WriterConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>
+        }
+        update: {
+          args: Prisma.WriterConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.WriterConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WriterConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WriterConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.WriterConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WriterConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.WriterConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWriterConfig>
+        }
+        groupBy: {
+          args: Prisma.WriterConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WriterConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WriterConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WriterConfigCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -986,9 +1136,13 @@ export const DraftScalarFieldEnum = {
   title: 'title',
   slug: 'slug',
   voiceFile: 'voiceFile',
+  writerAgentId: 'writerAgentId',
   style: 'style',
+  includeHeadings: 'includeHeadings',
   seoEnabled: 'seoEnabled',
+  language: 'language',
   targetKeywords: 'targetKeywords',
+  frontmatterTemplate: 'frontmatterTemplate',
   content: 'content',
   revisions: 'revisions',
   status: 'status',
@@ -998,6 +1152,36 @@ export const DraftScalarFieldEnum = {
 } as const
 
 export type DraftScalarFieldEnum = (typeof DraftScalarFieldEnum)[keyof typeof DraftScalarFieldEnum]
+
+
+export const WriterAgentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  systemPrompt: 'systemPrompt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WriterAgentScalarFieldEnum = (typeof WriterAgentScalarFieldEnum)[keyof typeof WriterAgentScalarFieldEnum]
+
+
+export const WriterConfigScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  selectedAgentId: 'selectedAgentId',
+  model: 'model',
+  writingStyle: 'writingStyle',
+  includeHeadings: 'includeHeadings',
+  seoEnabled: 'seoEnabled',
+  language: 'language',
+  targetKeywords: 'targetKeywords',
+  frontmatterTemplate: 'frontmatterTemplate',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WriterConfigScalarFieldEnum = (typeof WriterConfigScalarFieldEnum)[keyof typeof WriterConfigScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1265,6 +1449,8 @@ export type GlobalOmitConfig = {
   verification?: Prisma.VerificationOmit
   interview?: Prisma.InterviewOmit
   draft?: Prisma.DraftOmit
+  writerAgent?: Prisma.WriterAgentOmit
+  writerConfig?: Prisma.WriterConfigOmit
 }
 
 /* Types for Logging */

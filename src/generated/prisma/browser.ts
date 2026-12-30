@@ -47,3 +47,13 @@ export type Interview = Prisma.InterviewModel
  * 
  */
 export type Draft = Prisma.DraftModel
+/**
+ * Model WriterAgent
+ * 
+ */
+export type WriterAgent = Prisma.WriterAgentModel
+/**
+ * Model WriterConfig
+ * 
+ */
+export type WriterConfig = Prisma.WriterConfigModel

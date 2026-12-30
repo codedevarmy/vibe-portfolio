@@ -240,3 +240,157 @@ export function upsertFrontmatterString(
 export function getTodayIsoDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
+
+/**
+ * Default reusable YAML frontmatter template aligned strictly with
+ * `blogFrontmatterSchema` / `content-collections.ts`.
+ */
+export const DEFAULT_FRONTMATTER_TEMPLATE = `---
+title: ""
+seoTitle: ""
+seoDescription: ""
+summary: ""
+kicker: "ENGINEERING NOTE"
+categoryLabel: "ENGINEERING"
+topics:
+  - genai
+date: ""
+draft: true
+readTime: ""
+views: 0
+featured: false
+stackTags:
+  - TypeScript
+footerTags: "TypeScript · Web"
+author: "Abhijit Karmakar"
+hasSmartWealthPreview: false
+---`;
+
+const KNOWN_FRONTMATTER_KEYS = new Set(Object.keys(blogFrontmatterSchema.shape));
+
+export interface FrontmatterValidationResult {
+  valid: boolean;
+  parsed: Record<string, unknown>;
+  errors: Array<{ field: string; message: string }>;
+  warnings: string[];
+}
+
+function parseTemplateScalar(raw: string): unknown {
+  const trimmed = raw.trim();
+  if (trimmed === 'true') return true;
+  if (trimmed === 'false') return false;
+  if (/^-?\d+$/.test(trimmed)) return Number.parseInt(trimmed, 10);
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    const inner = trimmed.slice(1, -1).trim();
+    if (!inner) return [];
+    return inner.split(',').map((item) => parseTemplateScalar(item));
+  }
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    try {
+      if (trimmed.startsWith('"')) {
+        return JSON.parse(trimmed);
+      }
+      return trimmed.slice(1, -1).replace(/''/g, "'");
+    } catch {
+      return trimmed.slice(1, -1);
+    }
+  }
+  return trimmed;
+}
+
+/**
+ * Parses a YAML frontmatter block and validates non-empty typed fields directly
+ * against `blogFrontmatterSchema` (single source of truth with content-collections.ts).
+ * Empty string placeholders (e.g. `title: ""`, `date: ""`) are allowed in reusable templates.
+ */
+export function validateFrontmatterTemplate(raw: string): FrontmatterValidationResult {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { valid: true, parsed: {}, errors: [], warnings: [] };
+  }
+
+  const fenceMatch = trimmed.match(/^---\r?\n([\s\S]*?)\r?\n---$/);
+  const body = fenceMatch ? fenceMatch[1] : trimmed;
+  const warnings: string[] = [];
+  const errors: Array<{ field: string; message: string }> = [];
+
+  if (!fenceMatch) {
+    warnings.push('Wrap template lines in leading and trailing "---" YAML fences.');
+  }
+
+  const parsed: Record<string, unknown> = {};
+  const lines = body.split(/\r?\n/);
+  let currentListKey: string | null = null;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim() || line.trim().startsWith('#')) {
+      continue;
+    }
+
+    if (/^\s+-\s+/.test(line) && currentListKey) {
+      const value = parseTemplateScalar(line.replace(/^\s+-\s+/, ''));
+      const list = Array.isArray(parsed[currentListKey])
+        ? (parsed[currentListKey] as unknown[])
+        : [];
+      list.push(value);
+      parsed[currentListKey] = list;
+      continue;
+    }
+
+    const kv = line.match(/^([A-Za-z][A-Za-z0-9_]*):\s*(.*)$/);
+    if (!kv) {
+      errors.push({
+        field: `line ${i + 1}`,
+        message: `Could not parse YAML line: "${line.trim()}"`,
+      });
+      continue;
+    }
+
+    const [, key, rawVal] = kv;
+    if (!KNOWN_FRONTMATTER_KEYS.has(key)) {
+      warnings.push(
+        `Unknown field "${key}" is not part of content-collections.ts blogSchema.`
+      );
+    }
+
+    if (!rawVal.trim()) {
+      currentListKey = key;
+      parsed[key] = [];
+    } else {
+      currentListKey = null;
+      parsed[key] = parseTemplateScalar(rawVal);
+    }
+  }
+
+  // Strip empty placeholder values so reusable templates like `title: ""` remain valid
+  const partialInput: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(parsed)) {
+    if (!KNOWN_FRONTMATTER_KEYS.has(key)) continue;
+    if (val === '' || (Array.isArray(val) && val.length === 0)) {
+      continue;
+    }
+    partialInput[key] = val;
+  }
+
+  const zodResult = blogFrontmatterSchema.partial().safeParse(partialInput);
+  if (!zodResult.success) {
+    for (const issue of zodResult.error.issues) {
+      errors.push({
+        field: issue.path.join('.') || 'frontmatter',
+        message: issue.message,
+      });
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    parsed,
+    errors,
+    warnings,
+  };
+}
+

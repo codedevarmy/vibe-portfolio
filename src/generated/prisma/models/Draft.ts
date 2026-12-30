@@ -31,9 +31,13 @@ export type DraftMinAggregateOutputType = {
   title: string | null
   slug: string | null
   voiceFile: string | null
+  writerAgentId: string | null
   style: string | null
+  includeHeadings: boolean | null
   seoEnabled: boolean | null
+  language: string | null
   targetKeywords: string | null
+  frontmatterTemplate: string | null
   content: string | null
   status: string | null
   exportedPath: string | null
@@ -48,9 +52,13 @@ export type DraftMaxAggregateOutputType = {
   title: string | null
   slug: string | null
   voiceFile: string | null
+  writerAgentId: string | null
   style: string | null
+  includeHeadings: boolean | null
   seoEnabled: boolean | null
+  language: string | null
   targetKeywords: string | null
+  frontmatterTemplate: string | null
   content: string | null
   status: string | null
   exportedPath: string | null
@@ -65,9 +73,13 @@ export type DraftCountAggregateOutputType = {
   title: number
   slug: number
   voiceFile: number
+  writerAgentId: number
   style: number
+  includeHeadings: number
   seoEnabled: number
+  language: number
   targetKeywords: number
+  frontmatterTemplate: number
   content: number
   revisions: number
   status: number
@@ -85,9 +97,13 @@ export type DraftMinAggregateInputType = {
   title?: true
   slug?: true
   voiceFile?: true
+  writerAgentId?: true
   style?: true
+  includeHeadings?: true
   seoEnabled?: true
+  language?: true
   targetKeywords?: true
+  frontmatterTemplate?: true
   content?: true
   status?: true
   exportedPath?: true
@@ -102,9 +118,13 @@ export type DraftMaxAggregateInputType = {
   title?: true
   slug?: true
   voiceFile?: true
+  writerAgentId?: true
   style?: true
+  includeHeadings?: true
   seoEnabled?: true
+  language?: true
   targetKeywords?: true
+  frontmatterTemplate?: true
   content?: true
   status?: true
   exportedPath?: true
@@ -119,9 +139,13 @@ export type DraftCountAggregateInputType = {
   title?: true
   slug?: true
   voiceFile?: true
+  writerAgentId?: true
   style?: true
+  includeHeadings?: true
   seoEnabled?: true
+  language?: true
   targetKeywords?: true
+  frontmatterTemplate?: true
   content?: true
   revisions?: true
   status?: true
@@ -210,9 +234,13 @@ export type DraftGroupByOutputType = {
   title: string
   slug: string | null
   voiceFile: string | null
+  writerAgentId: string | null
   style: string
+  includeHeadings: boolean
   seoEnabled: boolean
+  language: string
   targetKeywords: string | null
+  frontmatterTemplate: string | null
   content: string
   revisions: runtime.JsonValue
   status: string
@@ -249,9 +277,13 @@ export type DraftWhereInput = {
   title?: Prisma.StringFilter<"Draft"> | string
   slug?: Prisma.StringNullableFilter<"Draft"> | string | null
   voiceFile?: Prisma.StringNullableFilter<"Draft"> | string | null
+  writerAgentId?: Prisma.StringNullableFilter<"Draft"> | string | null
   style?: Prisma.StringFilter<"Draft"> | string
+  includeHeadings?: Prisma.BoolFilter<"Draft"> | boolean
   seoEnabled?: Prisma.BoolFilter<"Draft"> | boolean
+  language?: Prisma.StringFilter<"Draft"> | string
   targetKeywords?: Prisma.StringNullableFilter<"Draft"> | string | null
+  frontmatterTemplate?: Prisma.StringNullableFilter<"Draft"> | string | null
   content?: Prisma.StringFilter<"Draft"> | string
   revisions?: Prisma.JsonFilter<"Draft">
   status?: Prisma.StringFilter<"Draft"> | string
@@ -269,9 +301,13 @@ export type DraftOrderByWithRelationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrderInput | Prisma.SortOrder
   voiceFile?: Prisma.SortOrderInput | Prisma.SortOrder
+  writerAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
   style?: Prisma.SortOrder
+  includeHeadings?: Prisma.SortOrder
   seoEnabled?: Prisma.SortOrder
+  language?: Prisma.SortOrder
   targetKeywords?: Prisma.SortOrderInput | Prisma.SortOrder
+  frontmatterTemplate?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   revisions?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -292,9 +328,13 @@ export type DraftWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringFilter<"Draft"> | string
   slug?: Prisma.StringNullableFilter<"Draft"> | string | null
   voiceFile?: Prisma.StringNullableFilter<"Draft"> | string | null
+  writerAgentId?: Prisma.StringNullableFilter<"Draft"> | string | null
   style?: Prisma.StringFilter<"Draft"> | string
+  includeHeadings?: Prisma.BoolFilter<"Draft"> | boolean
   seoEnabled?: Prisma.BoolFilter<"Draft"> | boolean
+  language?: Prisma.StringFilter<"Draft"> | string
   targetKeywords?: Prisma.StringNullableFilter<"Draft"> | string | null
+  frontmatterTemplate?: Prisma.StringNullableFilter<"Draft"> | string | null
   content?: Prisma.StringFilter<"Draft"> | string
   revisions?: Prisma.JsonFilter<"Draft">
   status?: Prisma.StringFilter<"Draft"> | string
@@ -312,9 +352,13 @@ export type DraftOrderByWithAggregationInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrderInput | Prisma.SortOrder
   voiceFile?: Prisma.SortOrderInput | Prisma.SortOrder
+  writerAgentId?: Prisma.SortOrderInput | Prisma.SortOrder
   style?: Prisma.SortOrder
+  includeHeadings?: Prisma.SortOrder
   seoEnabled?: Prisma.SortOrder
+  language?: Prisma.SortOrder
   targetKeywords?: Prisma.SortOrderInput | Prisma.SortOrder
+  frontmatterTemplate?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   revisions?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -336,9 +380,13 @@ export type DraftScalarWhereWithAggregatesInput = {
   title?: Prisma.StringWithAggregatesFilter<"Draft"> | string
   slug?: Prisma.StringNullableWithAggregatesFilter<"Draft"> | string | null
   voiceFile?: Prisma.StringNullableWithAggregatesFilter<"Draft"> | string | null
+  writerAgentId?: Prisma.StringNullableWithAggregatesFilter<"Draft"> | string | null
   style?: Prisma.StringWithAggregatesFilter<"Draft"> | string
+  includeHeadings?: Prisma.BoolWithAggregatesFilter<"Draft"> | boolean
   seoEnabled?: Prisma.BoolWithAggregatesFilter<"Draft"> | boolean
+  language?: Prisma.StringWithAggregatesFilter<"Draft"> | string
   targetKeywords?: Prisma.StringNullableWithAggregatesFilter<"Draft"> | string | null
+  frontmatterTemplate?: Prisma.StringNullableWithAggregatesFilter<"Draft"> | string | null
   content?: Prisma.StringWithAggregatesFilter<"Draft"> | string
   revisions?: Prisma.JsonWithAggregatesFilter<"Draft">
   status?: Prisma.StringWithAggregatesFilter<"Draft"> | string
@@ -352,9 +400,13 @@ export type DraftCreateInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -372,9 +424,13 @@ export type DraftUncheckedCreateInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -388,9 +444,13 @@ export type DraftUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -408,9 +468,13 @@ export type DraftUncheckedUpdateInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -426,9 +490,13 @@ export type DraftCreateManyInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -442,9 +510,13 @@ export type DraftUpdateManyMutationInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -460,9 +532,13 @@ export type DraftUncheckedUpdateManyInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -488,9 +564,13 @@ export type DraftCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   voiceFile?: Prisma.SortOrder
+  writerAgentId?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  includeHeadings?: Prisma.SortOrder
   seoEnabled?: Prisma.SortOrder
+  language?: Prisma.SortOrder
   targetKeywords?: Prisma.SortOrder
+  frontmatterTemplate?: Prisma.SortOrder
   content?: Prisma.SortOrder
   revisions?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -506,9 +586,13 @@ export type DraftMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   voiceFile?: Prisma.SortOrder
+  writerAgentId?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  includeHeadings?: Prisma.SortOrder
   seoEnabled?: Prisma.SortOrder
+  language?: Prisma.SortOrder
   targetKeywords?: Prisma.SortOrder
+  frontmatterTemplate?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
   exportedPath?: Prisma.SortOrder
@@ -523,9 +607,13 @@ export type DraftMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   voiceFile?: Prisma.SortOrder
+  writerAgentId?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  includeHeadings?: Prisma.SortOrder
   seoEnabled?: Prisma.SortOrder
+  language?: Prisma.SortOrder
   targetKeywords?: Prisma.SortOrder
+  frontmatterTemplate?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
   exportedPath?: Prisma.SortOrder
@@ -622,9 +710,13 @@ export type DraftCreateWithoutUserInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -640,9 +732,13 @@ export type DraftUncheckedCreateWithoutUserInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -687,9 +783,13 @@ export type DraftScalarWhereInput = {
   title?: Prisma.StringFilter<"Draft"> | string
   slug?: Prisma.StringNullableFilter<"Draft"> | string | null
   voiceFile?: Prisma.StringNullableFilter<"Draft"> | string | null
+  writerAgentId?: Prisma.StringNullableFilter<"Draft"> | string | null
   style?: Prisma.StringFilter<"Draft"> | string
+  includeHeadings?: Prisma.BoolFilter<"Draft"> | boolean
   seoEnabled?: Prisma.BoolFilter<"Draft"> | boolean
+  language?: Prisma.StringFilter<"Draft"> | string
   targetKeywords?: Prisma.StringNullableFilter<"Draft"> | string | null
+  frontmatterTemplate?: Prisma.StringNullableFilter<"Draft"> | string | null
   content?: Prisma.StringFilter<"Draft"> | string
   revisions?: Prisma.JsonFilter<"Draft">
   status?: Prisma.StringFilter<"Draft"> | string
@@ -703,9 +803,13 @@ export type DraftCreateWithoutInterviewInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -721,9 +825,13 @@ export type DraftUncheckedCreateWithoutInterviewInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -764,9 +872,13 @@ export type DraftCreateManyUserInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -780,9 +892,13 @@ export type DraftUpdateWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -798,9 +914,13 @@ export type DraftUncheckedUpdateWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -815,9 +935,13 @@ export type DraftUncheckedUpdateManyWithoutUserInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -832,9 +956,13 @@ export type DraftCreateManyInterviewInput = {
   title: string
   slug?: string | null
   voiceFile?: string | null
+  writerAgentId?: string | null
   style?: string
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: string
   targetKeywords?: string | null
+  frontmatterTemplate?: string | null
   content?: string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: string
@@ -848,9 +976,13 @@ export type DraftUpdateWithoutInterviewInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -866,9 +998,13 @@ export type DraftUncheckedUpdateWithoutInterviewInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -883,9 +1019,13 @@ export type DraftUncheckedUpdateManyWithoutInterviewInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voiceFile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  writerAgentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  includeHeadings?: Prisma.BoolFieldUpdateOperationsInput | boolean
   seoEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  language?: Prisma.StringFieldUpdateOperationsInput | string
   targetKeywords?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  frontmatterTemplate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   revisions?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -903,9 +1043,13 @@ export type DraftSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   title?: boolean
   slug?: boolean
   voiceFile?: boolean
+  writerAgentId?: boolean
   style?: boolean
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: boolean
   targetKeywords?: boolean
+  frontmatterTemplate?: boolean
   content?: boolean
   revisions?: boolean
   status?: boolean
@@ -923,9 +1067,13 @@ export type DraftSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   slug?: boolean
   voiceFile?: boolean
+  writerAgentId?: boolean
   style?: boolean
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: boolean
   targetKeywords?: boolean
+  frontmatterTemplate?: boolean
   content?: boolean
   revisions?: boolean
   status?: boolean
@@ -943,9 +1091,13 @@ export type DraftSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   title?: boolean
   slug?: boolean
   voiceFile?: boolean
+  writerAgentId?: boolean
   style?: boolean
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: boolean
   targetKeywords?: boolean
+  frontmatterTemplate?: boolean
   content?: boolean
   revisions?: boolean
   status?: boolean
@@ -963,9 +1115,13 @@ export type DraftSelectScalar = {
   title?: boolean
   slug?: boolean
   voiceFile?: boolean
+  writerAgentId?: boolean
   style?: boolean
+  includeHeadings?: boolean
   seoEnabled?: boolean
+  language?: boolean
   targetKeywords?: boolean
+  frontmatterTemplate?: boolean
   content?: boolean
   revisions?: boolean
   status?: boolean
@@ -974,7 +1130,7 @@ export type DraftSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DraftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "interviewId" | "title" | "slug" | "voiceFile" | "style" | "seoEnabled" | "targetKeywords" | "content" | "revisions" | "status" | "exportedPath" | "createdAt" | "updatedAt", ExtArgs["result"]["draft"]>
+export type DraftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "interviewId" | "title" | "slug" | "voiceFile" | "writerAgentId" | "style" | "includeHeadings" | "seoEnabled" | "language" | "targetKeywords" | "frontmatterTemplate" | "content" | "revisions" | "status" | "exportedPath" | "createdAt" | "updatedAt", ExtArgs["result"]["draft"]>
 export type DraftInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   interview?: boolean | Prisma.Draft$interviewArgs<ExtArgs>
@@ -1001,9 +1157,13 @@ export type $DraftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     title: string
     slug: string | null
     voiceFile: string | null
+    writerAgentId: string | null
     style: string
+    includeHeadings: boolean
     seoEnabled: boolean
+    language: string
     targetKeywords: string | null
+    frontmatterTemplate: string | null
     content: string
     revisions: runtime.JsonValue
     status: string
@@ -1441,9 +1601,13 @@ export interface DraftFieldRefs {
   readonly title: Prisma.FieldRef<"Draft", 'String'>
   readonly slug: Prisma.FieldRef<"Draft", 'String'>
   readonly voiceFile: Prisma.FieldRef<"Draft", 'String'>
+  readonly writerAgentId: Prisma.FieldRef<"Draft", 'String'>
   readonly style: Prisma.FieldRef<"Draft", 'String'>
+  readonly includeHeadings: Prisma.FieldRef<"Draft", 'Boolean'>
   readonly seoEnabled: Prisma.FieldRef<"Draft", 'Boolean'>
+  readonly language: Prisma.FieldRef<"Draft", 'String'>
   readonly targetKeywords: Prisma.FieldRef<"Draft", 'String'>
+  readonly frontmatterTemplate: Prisma.FieldRef<"Draft", 'String'>
   readonly content: Prisma.FieldRef<"Draft", 'String'>
   readonly revisions: Prisma.FieldRef<"Draft", 'Json'>
   readonly status: Prisma.FieldRef<"Draft", 'String'>

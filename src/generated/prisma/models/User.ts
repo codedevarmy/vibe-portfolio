@@ -202,6 +202,8 @@ export type UserWhereInput = {
   accounts?: Prisma.AccountListRelationFilter
   interviews?: Prisma.InterviewListRelationFilter
   drafts?: Prisma.DraftListRelationFilter
+  writerAgents?: Prisma.WriterAgentListRelationFilter
+  writerConfig?: Prisma.XOR<Prisma.WriterConfigNullableScalarRelationFilter, Prisma.WriterConfigWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -216,6 +218,8 @@ export type UserOrderByWithRelationInput = {
   accounts?: Prisma.AccountOrderByRelationAggregateInput
   interviews?: Prisma.InterviewOrderByRelationAggregateInput
   drafts?: Prisma.DraftOrderByRelationAggregateInput
+  writerAgents?: Prisma.WriterAgentOrderByRelationAggregateInput
+  writerConfig?: Prisma.WriterConfigOrderByWithRelationInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -233,6 +237,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   accounts?: Prisma.AccountListRelationFilter
   interviews?: Prisma.InterviewListRelationFilter
   drafts?: Prisma.DraftListRelationFilter
+  writerAgents?: Prisma.WriterAgentListRelationFilter
+  writerConfig?: Prisma.XOR<Prisma.WriterConfigNullableScalarRelationFilter, Prisma.WriterConfigWhereInput> | null
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -273,6 +279,8 @@ export type UserCreateInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -287,6 +295,8 @@ export type UserUncheckedCreateInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftUncheckedCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentUncheckedCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -301,6 +311,8 @@ export type UserUpdateInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -315,6 +327,8 @@ export type UserUncheckedUpdateInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUncheckedUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUncheckedUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -454,6 +468,34 @@ export type UserUpdateOneRequiredWithoutDraftsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDraftsInput, Prisma.UserUpdateWithoutDraftsInput>, Prisma.UserUncheckedUpdateWithoutDraftsInput>
 }
 
+export type UserCreateNestedOneWithoutWriterAgentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWriterAgentsInput, Prisma.UserUncheckedCreateWithoutWriterAgentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWriterAgentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWriterAgentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWriterAgentsInput, Prisma.UserUncheckedCreateWithoutWriterAgentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWriterAgentsInput
+  upsert?: Prisma.UserUpsertWithoutWriterAgentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWriterAgentsInput, Prisma.UserUpdateWithoutWriterAgentsInput>, Prisma.UserUncheckedUpdateWithoutWriterAgentsInput>
+}
+
+export type UserCreateNestedOneWithoutWriterConfigInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWriterConfigInput, Prisma.UserUncheckedCreateWithoutWriterConfigInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWriterConfigInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWriterConfigNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWriterConfigInput, Prisma.UserUncheckedCreateWithoutWriterConfigInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWriterConfigInput
+  upsert?: Prisma.UserUpsertWithoutWriterConfigInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWriterConfigInput, Prisma.UserUpdateWithoutWriterConfigInput>, Prisma.UserUncheckedUpdateWithoutWriterConfigInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id: string
   name: string
@@ -465,6 +507,8 @@ export type UserCreateWithoutSessionsInput = {
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -478,6 +522,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftUncheckedCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentUncheckedCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -507,6 +553,8 @@ export type UserUpdateWithoutSessionsInput = {
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -520,6 +568,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUncheckedUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUncheckedUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAccountsInput = {
@@ -533,6 +583,8 @@ export type UserCreateWithoutAccountsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAccountsInput = {
@@ -546,6 +598,8 @@ export type UserUncheckedCreateWithoutAccountsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftUncheckedCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentUncheckedCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAccountsInput = {
@@ -575,6 +629,8 @@ export type UserUpdateWithoutAccountsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAccountsInput = {
@@ -588,6 +644,8 @@ export type UserUncheckedUpdateWithoutAccountsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUncheckedUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUncheckedUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutInterviewsInput = {
@@ -601,6 +659,8 @@ export type UserCreateWithoutInterviewsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInterviewsInput = {
@@ -614,6 +674,8 @@ export type UserUncheckedCreateWithoutInterviewsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   drafts?: Prisma.DraftUncheckedCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentUncheckedCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInterviewsInput = {
@@ -643,6 +705,8 @@ export type UserUpdateWithoutInterviewsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInterviewsInput = {
@@ -656,6 +720,8 @@ export type UserUncheckedUpdateWithoutInterviewsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   drafts?: Prisma.DraftUncheckedUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUncheckedUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDraftsInput = {
@@ -669,6 +735,8 @@ export type UserCreateWithoutDraftsInput = {
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDraftsInput = {
@@ -682,6 +750,8 @@ export type UserUncheckedCreateWithoutDraftsInput = {
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
   interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentUncheckedCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDraftsInput = {
@@ -711,6 +781,8 @@ export type UserUpdateWithoutDraftsInput = {
   sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDraftsInput = {
@@ -724,6 +796,160 @@ export type UserUncheckedUpdateWithoutDraftsInput = {
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
   interviews?: Prisma.InterviewUncheckedUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUncheckedUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWriterAgentsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  interviews?: Prisma.InterviewCreateNestedManyWithoutUserInput
+  drafts?: Prisma.DraftCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWriterAgentsInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutUserInput
+  drafts?: Prisma.DraftUncheckedCreateNestedManyWithoutUserInput
+  writerConfig?: Prisma.WriterConfigUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWriterAgentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWriterAgentsInput, Prisma.UserUncheckedCreateWithoutWriterAgentsInput>
+}
+
+export type UserUpsertWithoutWriterAgentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWriterAgentsInput, Prisma.UserUncheckedUpdateWithoutWriterAgentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWriterAgentsInput, Prisma.UserUncheckedCreateWithoutWriterAgentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWriterAgentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWriterAgentsInput, Prisma.UserUncheckedUpdateWithoutWriterAgentsInput>
+}
+
+export type UserUpdateWithoutWriterAgentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  interviews?: Prisma.InterviewUpdateManyWithoutUserNestedInput
+  drafts?: Prisma.DraftUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWriterAgentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  interviews?: Prisma.InterviewUncheckedUpdateManyWithoutUserNestedInput
+  drafts?: Prisma.DraftUncheckedUpdateManyWithoutUserNestedInput
+  writerConfig?: Prisma.WriterConfigUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWriterConfigInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountCreateNestedManyWithoutUserInput
+  interviews?: Prisma.InterviewCreateNestedManyWithoutUserInput
+  drafts?: Prisma.DraftCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWriterConfigInput = {
+  id: string
+  name: string
+  email: string
+  emailVerified?: boolean
+  image?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  accounts?: Prisma.AccountUncheckedCreateNestedManyWithoutUserInput
+  interviews?: Prisma.InterviewUncheckedCreateNestedManyWithoutUserInput
+  drafts?: Prisma.DraftUncheckedCreateNestedManyWithoutUserInput
+  writerAgents?: Prisma.WriterAgentUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWriterConfigInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWriterConfigInput, Prisma.UserUncheckedCreateWithoutWriterConfigInput>
+}
+
+export type UserUpsertWithoutWriterConfigInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWriterConfigInput, Prisma.UserUncheckedUpdateWithoutWriterConfigInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWriterConfigInput, Prisma.UserUncheckedCreateWithoutWriterConfigInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWriterConfigInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWriterConfigInput, Prisma.UserUncheckedUpdateWithoutWriterConfigInput>
+}
+
+export type UserUpdateWithoutWriterConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUpdateManyWithoutUserNestedInput
+  interviews?: Prisma.InterviewUpdateManyWithoutUserNestedInput
+  drafts?: Prisma.DraftUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWriterConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  emailVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  accounts?: Prisma.AccountUncheckedUpdateManyWithoutUserNestedInput
+  interviews?: Prisma.InterviewUncheckedUpdateManyWithoutUserNestedInput
+  drafts?: Prisma.DraftUncheckedUpdateManyWithoutUserNestedInput
+  writerAgents?: Prisma.WriterAgentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -736,6 +962,7 @@ export type UserCountOutputType = {
   accounts: number
   interviews: number
   drafts: number
+  writerAgents: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -743,6 +970,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   accounts?: boolean | UserCountOutputTypeCountAccountsArgs
   interviews?: boolean | UserCountOutputTypeCountInterviewsArgs
   drafts?: boolean | UserCountOutputTypeCountDraftsArgs
+  writerAgents?: boolean | UserCountOutputTypeCountWriterAgentsArgs
 }
 
 /**
@@ -783,6 +1011,13 @@ export type UserCountOutputTypeCountDraftsArgs<ExtArgs extends runtime.Types.Ext
   where?: Prisma.DraftWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWriterAgentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WriterAgentWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -796,6 +1031,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   interviews?: boolean | Prisma.User$interviewsArgs<ExtArgs>
   drafts?: boolean | Prisma.User$draftsArgs<ExtArgs>
+  writerAgents?: boolean | Prisma.User$writerAgentsArgs<ExtArgs>
+  writerConfig?: boolean | Prisma.User$writerConfigArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -835,6 +1072,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   accounts?: boolean | Prisma.User$accountsArgs<ExtArgs>
   interviews?: boolean | Prisma.User$interviewsArgs<ExtArgs>
   drafts?: boolean | Prisma.User$draftsArgs<ExtArgs>
+  writerAgents?: boolean | Prisma.User$writerAgentsArgs<ExtArgs>
+  writerConfig?: boolean | Prisma.User$writerConfigArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -847,6 +1086,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     accounts: Prisma.$AccountPayload<ExtArgs>[]
     interviews: Prisma.$InterviewPayload<ExtArgs>[]
     drafts: Prisma.$DraftPayload<ExtArgs>[]
+    writerAgents: Prisma.$WriterAgentPayload<ExtArgs>[]
+    writerConfig: Prisma.$WriterConfigPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1254,6 +1495,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   accounts<T extends Prisma.User$accountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   interviews<T extends Prisma.User$interviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$interviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InterviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   drafts<T extends Prisma.User$draftsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$draftsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  writerAgents<T extends Prisma.User$writerAgentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$writerAgentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WriterAgentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  writerConfig<T extends Prisma.User$writerConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$writerConfigArgs<ExtArgs>>): Prisma.Prisma__WriterConfigClient<runtime.Types.Result.GetResult<Prisma.$WriterConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1776,6 +2019,49 @@ export type User$draftsArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   distinct?: Prisma.DraftScalarFieldEnum | Prisma.DraftScalarFieldEnum[]
+}
+
+/**
+ * User.writerAgents
+ */
+export type User$writerAgentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WriterAgent
+   */
+  select?: Prisma.WriterAgentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WriterAgent
+   */
+  omit?: Prisma.WriterAgentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WriterAgentInclude<ExtArgs> | null
+  where?: Prisma.WriterAgentWhereInput
+  orderBy?: Prisma.WriterAgentOrderByWithRelationInput | Prisma.WriterAgentOrderByWithRelationInput[]
+  cursor?: Prisma.WriterAgentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WriterAgentScalarFieldEnum | Prisma.WriterAgentScalarFieldEnum[]
+}
+
+/**
+ * User.writerConfig
+ */
+export type User$writerConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the WriterConfig
+   */
+  select?: Prisma.WriterConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the WriterConfig
+   */
+  omit?: Prisma.WriterConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WriterConfigInclude<ExtArgs> | null
+  where?: Prisma.WriterConfigWhereInput
 }
 
 /**

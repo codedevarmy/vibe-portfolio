@@ -19,6 +19,8 @@ model User {
   accounts      Account[]
   interviews    Interview[]
   drafts        Draft[]
+  writerAgents  WriterAgent[]
+  writerConfig  WriterConfig?
 
   @@unique([email])
   @@map("user")
@@ -98,19 +100,56 @@ model Draft {
   interview      Interview? @relation(fields: [interviewId], references: [id], onDelete: SetNull)
   title          String
   slug           String?
-  voiceFile      String?
-  style          String     @default("conversational")
-  seoEnabled     Boolean    @default(true)
-  targetKeywords String?
-  content        String     @default("")
-  revisions      Json       @default("[]")
-  status         String     @default("draft")
-  exportedPath   String?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  voiceFile           String?
+  writerAgentId       String?
+  style               String     @default("conversational")
+  includeHeadings     Boolean    @default(true)
+  seoEnabled          Boolean    @default(true)
+  language            String     @default("en")
+  targetKeywords      String?
+  frontmatterTemplate String?
+  content             String     @default("")
+  revisions           Json       @default("[]")
+  status              String     @default("draft")
+  exportedPath        String?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
   @@index([userId, updatedAt])
   @@index([interviewId])
   @@map("draft")
 }
+
+model WriterAgent {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  systemPrompt String   @default("")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([userId, name])
+  @@index([userId, updatedAt])
+  @@map("writer_agent")
+}
+
+model WriterConfig {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  selectedAgentId     String?
+  model               String   @default("gemini-4-hydrogen")
+  writingStyle        String   @default("conversational")
+  includeHeadings     Boolean  @default(true)
+  seoEnabled          Boolean  @default(true)
+  language            String   @default("en")
+  targetKeywords      String?
+  frontmatterTemplate String?
+  updatedAt           DateTime @updatedAt
+
+  @@map("writer_config")
+}
+
 

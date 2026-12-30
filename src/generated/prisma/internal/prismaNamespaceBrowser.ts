@@ -56,7 +56,9 @@ export const ModelName = {
   Account: 'Account',
   Verification: 'Verification',
   Interview: 'Interview',
-  Draft: 'Draft'
+  Draft: 'Draft',
+  WriterAgent: 'WriterAgent',
+  WriterConfig: 'WriterConfig'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -156,9 +158,13 @@ export const DraftScalarFieldEnum = {
   title: 'title',
   slug: 'slug',
   voiceFile: 'voiceFile',
+  writerAgentId: 'writerAgentId',
   style: 'style',
+  includeHeadings: 'includeHeadings',
   seoEnabled: 'seoEnabled',
+  language: 'language',
   targetKeywords: 'targetKeywords',
+  frontmatterTemplate: 'frontmatterTemplate',
   content: 'content',
   revisions: 'revisions',
   status: 'status',
@@ -168,6 +174,36 @@ export const DraftScalarFieldEnum = {
 } as const
 
 export type DraftScalarFieldEnum = (typeof DraftScalarFieldEnum)[keyof typeof DraftScalarFieldEnum]
+
+
+export const WriterAgentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  description: 'description',
+  systemPrompt: 'systemPrompt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WriterAgentScalarFieldEnum = (typeof WriterAgentScalarFieldEnum)[keyof typeof WriterAgentScalarFieldEnum]
+
+
+export const WriterConfigScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  selectedAgentId: 'selectedAgentId',
+  model: 'model',
+  writingStyle: 'writingStyle',
+  includeHeadings: 'includeHeadings',
+  seoEnabled: 'seoEnabled',
+  language: 'language',
+  targetKeywords: 'targetKeywords',
+  frontmatterTemplate: 'frontmatterTemplate',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WriterConfigScalarFieldEnum = (typeof WriterConfigScalarFieldEnum)[keyof typeof WriterConfigScalarFieldEnum]
 
 
 export const SortOrder = {

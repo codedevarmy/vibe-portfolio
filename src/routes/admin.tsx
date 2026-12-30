@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
+import { AdminErrorBoundary } from '@/src/components/admin/admin-error-boundary';
 import { AppSidebar } from '@/src/components/admin/app-sidebar';
 import { SiteHeader } from '@/src/components/admin/site-header';
 import { SidebarInset, SidebarProvider } from '@/src/components/ui/sidebar';
@@ -10,14 +11,19 @@ export const Route = createFileRoute('/admin')({
     try {
       const authStatus = await getAdminAuthStatusFn();
       return { authStatus };
-    } catch {
-      throw redirect({ to: '/sign-in' });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.toLowerCase().includes('unauthorized')) {
+        throw redirect({ to: '/sign-in' });
+      }
+      throw error;
     }
   },
   head: () => ({
     meta: [{ name: 'robots', content: 'noindex, nofollow' }],
   }),
   component: AdminLayout,
+  errorComponent: AdminErrorBoundary,
 });
 
 function AdminLayout() {

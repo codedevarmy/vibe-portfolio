@@ -1,6 +1,11 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { auth } from '../lib/auth';
+import {
+  clearStaleAuthCookies,
+  hasBetterAuthCookies,
+} from '../lib/auth-cookies';
+import { ensureDatabaseSchema } from '../lib/db-bootstrap';
 import { authMiddleware } from '../middleware/auth';
 
 export interface AuthSessionSummary {
@@ -22,27 +27,53 @@ export interface AuthSessionSummary {
 export const getSessionFn = createServerFn({ method: 'GET' }).handler(
   async (): Promise<AuthSessionSummary | null> => {
     const headers = getRequestHeaders();
-    const result = await auth.api.getSession({ headers });
+    const hadAuthCookie = hasBetterAuthCookies();
 
-    if (!result) {
+    try {
+      await ensureDatabaseSchema();
+      const result = await auth.api.getSession({ headers });
+
+      if (!result) {
+        if (hadAuthCookie) {
+          clearStaleAuthCookies();
+        }
+        return null;
+      }
+
+      return {
+        user: {
+          id: result.user.id,
+          name: result.user.name,
+          email: result.user.email,
+          emailVerified: result.user.emailVerified,
+          image: result.user.image ?? null,
+          createdAt: new Date(result.user.createdAt).toISOString(),
+        },
+        session: {
+          id: result.session.id,
+          expiresAt: new Date(result.session.expiresAt).toISOString(),
+          createdAt: new Date(result.session.createdAt).toISOString(),
+        },
+      };
+    } catch {
+      if (hadAuthCookie) {
+        clearStaleAuthCookies();
+      }
       return null;
     }
+  }
+);
 
-    return {
-      user: {
-        id: result.user.id,
-        name: result.user.name,
-        email: result.user.email,
-        emailVerified: result.user.emailVerified,
-        image: result.user.image ?? null,
-        createdAt: new Date(result.user.createdAt).toISOString(),
-      },
-      session: {
-        id: result.session.id,
-        expiresAt: new Date(result.session.expiresAt).toISOString(),
-        createdAt: new Date(result.session.createdAt).toISOString(),
-      },
-    };
+export const clearAuthCookiesFn = createServerFn({ method: 'POST' }).handler(
+  async () => {
+    const headers = getRequestHeaders();
+    try {
+      await auth.api.signOut({ headers });
+    } catch {
+      // Ignore sign-out failures if the database or session no longer exists.
+    }
+    const cleared = clearStaleAuthCookies();
+    return { clearedCount: cleared.length };
   }
 );
 

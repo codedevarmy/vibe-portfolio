@@ -11,11 +11,13 @@ import {
   getProviderAvailability,
 } from '../lib/ai-adapters';
 import {
+  DEFAULT_FRONTMATTER_TEMPLATE,
   blogFrontmatterSchema,
   blogSlugSchema,
   getTodayIsoDate,
   serializeMdxFile,
   slugifyTopic,
+  validateFrontmatterTemplate,
 } from '../lib/blog-schema';
 import {
   PROMPTS,
@@ -25,6 +27,11 @@ import {
   formatTranscriptMarkdown,
   type StoredInterviewMessage,
 } from '../lib/ghostwriter-prompts';
+import {
+  ALLOWED_LANGUAGE_CODES,
+  ALLOWED_WRITING_STYLES,
+  getLanguagePromptDirective,
+} from '../lib/languages';
 import { prisma } from '../lib/prisma';
 import { authMiddleware } from '../middleware/auth';
 import type { Prisma } from '../generated/prisma/client';
@@ -144,12 +151,16 @@ function serializeInterview(row: {
 export interface SerializedDraft {
   id: string;
   interviewId: string | null;
+  writerAgentId: string | null;
   title: string;
   slug: string | null;
   voiceFile: string | null;
   style: string;
+  includeHeadings: boolean;
   seoEnabled: boolean;
+  language: string;
   targetKeywords: string | null;
+  frontmatterTemplate: string | null;
   content: string;
   revisions: DraftRevision[];
   status: string;
@@ -161,12 +172,16 @@ export interface SerializedDraft {
 function serializeDraft(row: {
   id: string;
   interviewId: string | null;
+  writerAgentId: string | null;
   title: string;
   slug: string | null;
   voiceFile: string | null;
   style: string;
+  includeHeadings: boolean;
   seoEnabled: boolean;
+  language: string;
   targetKeywords: string | null;
+  frontmatterTemplate: string | null;
   content: string;
   revisions: Prisma.JsonValue;
   status: string;
@@ -177,12 +192,16 @@ function serializeDraft(row: {
   return {
     id: row.id,
     interviewId: row.interviewId,
+    writerAgentId: row.writerAgentId,
     title: row.title,
     slug: row.slug,
     voiceFile: row.voiceFile,
     style: row.style,
+    includeHeadings: row.includeHeadings,
     seoEnabled: row.seoEnabled,
+    language: row.language,
     targetKeywords: row.targetKeywords,
+    frontmatterTemplate: row.frontmatterTemplate,
     content: row.content,
     revisions: parseStoredRevisions(row.revisions),
     status: row.status,
@@ -557,15 +576,340 @@ export const deleteVoiceProfileFn = createServerFn({ method: 'POST' })
   });
 
 /* ============================================================================
+ * 2.5. WRITER AGENTS & WRITER CONFIG (DB-backed)
+ * ============================================================================ */
+
+export interface SerializedWriterAgent {
+  id: string;
+  name: string;
+  description: string | null;
+  systemPrompt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SerializedWriterConfig {
+  selectedAgentId: string | null;
+  model: string;
+  writingStyle: string;
+  includeHeadings: boolean;
+  seoEnabled: boolean;
+  language: string;
+  targetKeywords: string;
+  frontmatterTemplate: string;
+}
+
+export const listWriterAgentsFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async ({ context }): Promise<SerializedWriterAgent[]> => {
+    const rows = await prisma.writerAgent.findMany({
+      where: { userId: context.user.id },
+      orderBy: { updatedAt: 'desc' },
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      systemPrompt: row.systemPrompt,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    }));
+  });
+
+const createWriterAgentSchema = z.object({
+  name: z.string().trim().min(2, 'Agent name must be at least 2 characters').max(80),
+  description: z.string().trim().max(240).optional(),
+  systemPrompt: z.string().trim().max(8000).default(''),
+});
+
+export const createWriterAgentFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => createWriterAgentSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedWriterAgent> => {
+    const existing = await prisma.writerAgent.findFirst({
+      where: { userId: context.user.id, name: data.name },
+    });
+    if (existing) {
+      throw new Error(`A writer agent named "${data.name}" already exists.`);
+    }
+
+    const row = await prisma.writerAgent.create({
+      data: {
+        userId: context.user.id,
+        name: data.name,
+        description: data.description || null,
+        systemPrompt:
+          data.systemPrompt ||
+          `You are "${data.name}", a specialized technical writer. Prioritize clarity, authentic engineering insight, and crisp structure.`,
+      },
+    });
+    return {
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      systemPrompt: row.systemPrompt,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  });
+
+const updateWriterAgentSchema = z.object({
+  id: z.string().trim().min(1),
+  name: z.string().trim().min(2).max(80),
+  description: z.string().trim().max(240).optional(),
+  systemPrompt: z.string().trim().max(8000),
+});
+
+export const updateWriterAgentFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => updateWriterAgentSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedWriterAgent> => {
+    const existing = await prisma.writerAgent.findFirst({
+      where: { id: data.id, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Writer agent not found.');
+    }
+
+    const row = await prisma.writerAgent.update({
+      where: { id: existing.id },
+      data: {
+        name: data.name,
+        description: data.description || null,
+        systemPrompt: data.systemPrompt,
+      },
+    });
+    return {
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      systemPrompt: row.systemPrompt,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    };
+  });
+
+export const deleteWriterAgentFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => idInputSchema.parse(input))
+  .handler(async ({ context, data }) => {
+    const existing = await prisma.writerAgent.findFirst({
+      where: { id: data.id, userId: context.user.id },
+    });
+    if (!existing) {
+      throw new Error('Writer agent not found.');
+    }
+    await prisma.writerAgent.delete({ where: { id: existing.id } });
+    // Clear selectedAgentId if this agent was active in WriterConfig
+    await prisma.writerConfig.updateMany({
+      where: { userId: context.user.id, selectedAgentId: existing.id },
+      data: { selectedAgentId: null },
+    });
+    return { deletedId: existing.id };
+  });
+
+export const getWriterConfigFn = createServerFn({ method: 'GET' })
+  .middleware([authMiddleware])
+  .handler(async ({ context }): Promise<SerializedWriterConfig> => {
+    const row = await prisma.writerConfig.findUnique({
+      where: { userId: context.user.id },
+    });
+    if (!row) {
+      return {
+        selectedAgentId: null,
+        model: DEFAULT_GEMINI_MODEL,
+        writingStyle: 'conversational',
+        includeHeadings: true,
+        seoEnabled: true,
+        language: 'en',
+        targetKeywords: '',
+        frontmatterTemplate: DEFAULT_FRONTMATTER_TEMPLATE,
+      };
+    }
+    return {
+      selectedAgentId: row.selectedAgentId,
+      model: row.model,
+      writingStyle: row.writingStyle,
+      includeHeadings: row.includeHeadings,
+      seoEnabled: row.seoEnabled,
+      language: row.language,
+      targetKeywords: row.targetKeywords ?? '',
+      frontmatterTemplate: row.frontmatterTemplate ?? DEFAULT_FRONTMATTER_TEMPLATE,
+    };
+  });
+
+const saveWriterConfigSchema = z.object({
+  selectedAgentId: z.string().trim().nullable().optional(),
+  model: z.string().optional(),
+  writingStyle: z.enum(ALLOWED_WRITING_STYLES).default('conversational'),
+  includeHeadings: z.boolean().default(true),
+  seoEnabled: z.boolean().default(true),
+  language: z.enum(ALLOWED_LANGUAGE_CODES).default('en'),
+  targetKeywords: z.string().trim().max(400).optional(),
+  frontmatterTemplate: z.string().max(4000).optional(),
+});
+
+export const saveWriterConfigFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => saveWriterConfigSchema.parse(input))
+  .handler(async ({ context, data }): Promise<SerializedWriterConfig> => {
+    if (data.frontmatterTemplate && data.frontmatterTemplate.trim()) {
+      const check = validateFrontmatterTemplate(data.frontmatterTemplate);
+      if (!check.valid) {
+        throw new Error(
+          `Frontmatter template validation failed: ${check.errors
+            .map((e) => `${e.field}: ${e.message}`)
+            .join('; ')}`
+        );
+      }
+    }
+
+    let safeAgentId: string | null = null;
+    if (data.selectedAgentId) {
+      const agent = await prisma.writerAgent.findFirst({
+        where: { id: data.selectedAgentId, userId: context.user.id },
+      });
+      safeAgentId = agent ? agent.id : null;
+    }
+
+    const row = await prisma.writerConfig.upsert({
+      where: { userId: context.user.id },
+      create: {
+        userId: context.user.id,
+        selectedAgentId: safeAgentId,
+        model: resolveGeminiModel(data.model),
+        writingStyle: data.writingStyle,
+        includeHeadings: data.includeHeadings,
+        seoEnabled: data.seoEnabled,
+        language: data.language,
+        targetKeywords: data.targetKeywords || null,
+        frontmatterTemplate: data.frontmatterTemplate?.trim() || null,
+      },
+      update: {
+        selectedAgentId: safeAgentId,
+        model: resolveGeminiModel(data.model),
+        writingStyle: data.writingStyle,
+        includeHeadings: data.includeHeadings,
+        seoEnabled: data.seoEnabled,
+        language: data.language,
+        targetKeywords: data.targetKeywords || null,
+        frontmatterTemplate: data.frontmatterTemplate?.trim() || null,
+      },
+    });
+
+    return {
+      selectedAgentId: row.selectedAgentId,
+      model: row.model,
+      writingStyle: row.writingStyle,
+      includeHeadings: row.includeHeadings,
+      seoEnabled: row.seoEnabled,
+      language: row.language,
+      targetKeywords: row.targetKeywords ?? '',
+      frontmatterTemplate: row.frontmatterTemplate ?? '',
+    };
+  });
+
+/* ============================================================================
  * 3. WRITE ARTICLE (Takes interview from DB + optional voice from public/voices)
  * ============================================================================ */
 
+const suggestSeoKeywordsInputSchema = z.object({
+  interviewId: z.string().trim().min(1, 'Select an interview transcript first'),
+  model: z.string().optional(),
+  language: z.enum(ALLOWED_LANGUAGE_CODES).default('en'),
+  existingKeywords: z.string().trim().max(400).optional(),
+});
+
+const seoKeywordsResponseSchema = z.object({
+  keywords: z
+    .array(z.string().trim().min(2).max(60))
+    .min(5)
+    .max(10)
+    .describe(
+      '6 to 8 concise, high-intent SEO keywords and short search phrases grounded directly in the interview transcript'
+    ),
+});
+
+export const suggestSeoKeywordsFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => suggestSeoKeywordsInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<{ keywords: string[] }> => {
+    const interview = await prisma.interview.findFirst({
+      where: { id: data.interviewId, userId: context.user.id },
+      select: {
+        id: true,
+        topic: true,
+        contentType: true,
+        transcriptMd: true,
+        model: true,
+      },
+    });
+    if (!interview) {
+      throw new Error('Selected interview transcript was not found.');
+    }
+
+    const transcript = interview.transcriptMd.trim();
+    if (!transcript) {
+      throw new Error('The selected interview has no transcript content yet.');
+    }
+
+    const selectedModel = resolveGeminiModel(data.model || interview.model);
+    const adapter = getGeminiTextAdapter(selectedModel);
+    const languageDirective = getLanguagePromptDirective(data.language);
+
+    const prompt = [
+      `Interview Topic: ${interview.topic}`,
+      interview.contentType ? `Content Type: ${interview.contentType}` : null,
+      data.existingKeywords
+        ? `Already entered keywords (avoid exact duplicates, suggest complementary ones): ${data.existingKeywords}`
+        : null,
+      '',
+      'Extract 6 to 8 concise, high-intent SEO keywords and short keyphrases (1 to 4 words each) directly grounded in this interview transcript.',
+      '- Favor concrete technologies, workflows, problems, and concepts actually discussed.',
+      '- Avoid generic filler terms like "blog post", "article", "guide", or "tutorial" unless paired with a specific topic.',
+      '- No hashtags or quotes.',
+      '',
+      'Transcript:',
+      transcript.slice(0, 12000),
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const result = await chat({
+      adapter,
+      systemPrompts: [
+        'You are an SEO strategist for a technical engineering blog. Return strictly grounded, concise search keywords.',
+        languageDirective,
+      ],
+      messages: [{ role: 'user', content: prompt }],
+      threadId: `seo-keywords-${interview.id}-${randomUUID()}`,
+      outputSchema: seoKeywordsResponseSchema,
+    });
+
+    const seen = new Set<string>();
+    const deduped: string[] = [];
+    for (const raw of result.keywords) {
+      const cleaned = raw.trim().replace(/^#+/, '').trim();
+      const key = cleaned.toLowerCase();
+      if (cleaned.length >= 2 && !seen.has(key)) {
+        seen.add(key);
+        deduped.push(cleaned);
+      }
+    }
+
+    return { keywords: deduped };
+  });
+
 const writeArticleInputSchema = z.object({
   interviewId: z.string().trim().min(1, 'Select an interview transcript'),
+  writerAgentId: z.string().trim().nullable().optional(),
   voiceFile: z.string().trim().optional(),
-  style: z.enum(['formal', 'casual', 'conversational']).default('conversational'),
+  style: z.enum(ALLOWED_WRITING_STYLES).default('conversational'),
+  includeHeadings: z.boolean().default(true),
   seoEnabled: z.boolean().default(true),
+  language: z.enum(ALLOWED_LANGUAGE_CODES).default('en'),
   targetKeywords: z.string().trim().max(400).optional(),
+  frontmatterTemplate: z.string().max(4000).optional(),
   customHint: z.string().trim().max(2000).optional(),
   model: z.string().optional(),
 });
@@ -579,6 +923,29 @@ export const generateFromTranscriptFn = createServerFn({ method: 'POST' })
     });
     if (!interview) {
       throw new Error('Selected interview transcript was not found.');
+    }
+
+    if (data.frontmatterTemplate && data.frontmatterTemplate.trim()) {
+      const check = validateFrontmatterTemplate(data.frontmatterTemplate);
+      if (!check.valid) {
+        throw new Error(
+          `Frontmatter template invalid: ${check.errors
+            .map((e) => `${e.field}: ${e.message}`)
+            .join('; ')}`
+        );
+      }
+    }
+
+    let customAgentPrompt: string | null = null;
+    let savedAgentId: string | null = null;
+    if (data.writerAgentId) {
+      const agent = await prisma.writerAgent.findFirst({
+        where: { id: data.writerAgentId, userId: context.user.id },
+      });
+      if (agent) {
+        customAgentPrompt = agent.systemPrompt;
+        savedAgentId = agent.id;
+      }
     }
 
     let voiceGuide: string | null = null;
@@ -597,9 +964,13 @@ export const generateFromTranscriptFn = createServerFn({ method: 'POST' })
     const selectedModel = resolveGeminiModel(data.model || interview.model);
     const systemPrompt = buildWriterSystemPrompt({
       voiceGuide,
+      customAgentPrompt,
       style: data.style,
+      includeHeadings: data.includeHeadings,
       seoEnabled: data.seoEnabled,
+      languageDirective: getLanguagePromptDirective(data.language),
       targetKeywords: data.targetKeywords,
+      frontmatterTemplate: data.frontmatterTemplate,
       contentType: interview.contentType,
     });
 
@@ -619,6 +990,32 @@ export const generateFromTranscriptFn = createServerFn({ method: 'POST' })
       threadId: `writer-${interview.id}-${randomUUID()}`,
     });
 
+    // Persist the author's active writer configuration in DB
+    await prisma.writerConfig.upsert({
+      where: { userId: context.user.id },
+      create: {
+        userId: context.user.id,
+        selectedAgentId: savedAgentId,
+        model: selectedModel,
+        writingStyle: data.style,
+        includeHeadings: data.includeHeadings,
+        seoEnabled: data.seoEnabled,
+        language: data.language,
+        targetKeywords: data.targetKeywords || null,
+        frontmatterTemplate: data.frontmatterTemplate?.trim() || null,
+      },
+      update: {
+        selectedAgentId: savedAgentId,
+        model: selectedModel,
+        writingStyle: data.style,
+        includeHeadings: data.includeHeadings,
+        seoEnabled: data.seoEnabled,
+        language: data.language,
+        targetKeywords: data.targetKeywords || null,
+        frontmatterTemplate: data.frontmatterTemplate?.trim() || null,
+      },
+    });
+
     const initialRevision: DraftRevision = {
       id: randomUUID(),
       prompt: data.customHint
@@ -635,9 +1032,13 @@ export const generateFromTranscriptFn = createServerFn({ method: 'POST' })
         title: interview.topic,
         slug: slugifyTopic(interview.topic),
         voiceFile: savedVoiceFile,
+        writerAgentId: savedAgentId,
         style: data.style,
+        includeHeadings: data.includeHeadings,
         seoEnabled: data.seoEnabled,
+        language: data.language,
         targetKeywords: data.targetKeywords || null,
+        frontmatterTemplate: data.frontmatterTemplate?.trim() || null,
         content: articleMarkdown,
         revisions: [initialRevision] as unknown as Prisma.InputJsonValue,
         status: 'draft',
@@ -742,18 +1143,29 @@ export const refineDraftFn = createServerFn({ method: 'POST' })
       }
     }
 
+    let customAgentPrompt: string | null = null;
+    if (existing.writerAgentId) {
+      const agent = await prisma.writerAgent.findFirst({
+        where: { id: existing.writerAgentId, userId: context.user.id },
+      });
+      if (agent) {
+        customAgentPrompt = agent.systemPrompt;
+      }
+    }
+
     const selectedModel = resolveGeminiModel(data.model);
     const refined = await runGeminiText({
       model: selectedModel,
       systemPrompts: [
         buildWriterSystemPrompt({
           voiceGuide,
-          style:
-            existing.style === 'formal' || existing.style === 'casual'
-              ? existing.style
-              : 'conversational',
+          customAgentPrompt,
+          style: existing.style,
+          includeHeadings: existing.includeHeadings,
           seoEnabled: existing.seoEnabled,
+          languageDirective: getLanguagePromptDirective(existing.language),
           targetKeywords: existing.targetKeywords,
+          frontmatterTemplate: existing.frontmatterTemplate,
         }),
         'You are refining an existing markdown draft. Apply the author instruction cleanly while preserving accurate details, code snippets, and links. Return ONLY the full updated markdown article.',
       ],

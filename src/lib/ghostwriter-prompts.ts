@@ -285,29 +285,52 @@ Pick one above (or describe your own).`;
 
 export function buildWriterSystemPrompt(options: {
   voiceGuide?: string | null;
-  style: 'formal' | 'casual' | 'conversational';
+  customAgentPrompt?: string | null;
+  style: string;
+  includeHeadings?: boolean;
   seoEnabled: boolean;
+  languageDirective?: string | null;
   targetKeywords?: string | null;
+  frontmatterTemplate?: string | null;
   contentType?: string | null;
 }): string {
   const voiceBlock = options.voiceGuide?.trim()
     ? options.voiceGuide.trim()
     : `Write in a ${options.style} tone adapted for a ${options.contentType || 'Technical/Tutorial'} engineering blog post.`;
 
-  const seoBlock = options.seoEnabled
-    ? `## SEO Optimization\n- Craft scannable \`##\` and \`###\` headings for readability and search clarity.\n- Keep the opening paragraph crisp and high-signal.\n${
-        options.targetKeywords?.trim()
-          ? `- Naturally weave in these target keywords: ${options.targetKeywords.trim()}`
-          : '- Naturally incorporate relevant technical search terms without keyword stuffing.'
-      }`
-    : '';
+  const seoParts: string[] = [];
+  if (options.includeHeadings !== false) {
+    seoParts.push('- Structure the piece with clear, scannable `##` and `###` headings.');
+  } else {
+    seoParts.push('- Keep prose flowing cleanly with minimal or no subheadings.');
+  }
+  if (options.seoEnabled) {
+    seoParts.push(
+      '- Optimize the opening paragraph and section flow for reader clarity and search visibility.'
+    );
+    seoParts.push(
+      options.targetKeywords?.trim()
+        ? `- Naturally weave in these target keywords: ${options.targetKeywords.trim()}`
+        : '- Naturally incorporate relevant technical search terms without keyword stuffing.'
+    );
+  }
+  if (options.languageDirective) {
+    seoParts.push(`- **Language:** ${options.languageDirective}`);
+  }
+  const seoBlock = `## Structure, SEO & Language\n${seoParts.join('\n')}`;
 
-  const frontmatterSection =
-    '## Frontmatter Handling\n- Do NOT output YAML frontmatter fences; start directly with the article body using `##` headings (no duplicate `# H1` title).';
+  const frontmatterSection = options.frontmatterTemplate?.trim()
+    ? `## Frontmatter Context (Do Not Output YAML Fences)\nAlign tone and topic scope with this target template:\n\`\`\`yaml\n${options.frontmatterTemplate.trim()}\n\`\`\`\nStart your output directly with the markdown body (no \`---\` frontmatter block and no duplicate \`# H1\` title).`
+    : '## Frontmatter Handling\n- Do NOT output YAML frontmatter fences; start directly with the article body using `##` headings (no duplicate `# H1` title).';
 
-  return PROMPTS.WRITER.replace('{{voiceGuide}}', voiceBlock)
+  const base = PROMPTS.WRITER.replace('{{voiceGuide}}', voiceBlock)
     .replace('{{seoInstructions}}', seoBlock)
     .replace('{{frontmatterSection}}', frontmatterSection);
+
+  if (options.customAgentPrompt?.trim()) {
+    return `${base}\n\n## Custom Writer Agent Instructions\n${options.customAgentPrompt.trim()}`;
+  }
+  return base;
 }
 
 export function buildVoiceSystemPrompt(contentLocation = 'content/blogs'): string {
