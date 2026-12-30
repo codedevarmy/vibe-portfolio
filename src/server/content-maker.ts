@@ -1251,6 +1251,13 @@ export const exportDraftToMdxFn = createServerFn({ method: 'POST' })
       }
     }
 
+    const derivedKeywords = existing.targetKeywords
+      ? existing.targetKeywords
+          .split(',')
+          .map((k) => k.trim())
+          .filter(Boolean)
+      : [];
+
     const frontmatter = blogFrontmatterSchema.parse({
       title: existing.title,
       seoTitle: `${existing.title} — Abhijit Karmakar`.slice(0, 80),
@@ -1259,6 +1266,7 @@ export const exportDraftToMdxFn = createServerFn({ method: 'POST' })
       kicker: data.kicker.toUpperCase(),
       categoryLabel: data.categoryLabel.toUpperCase(),
       topics: data.topics,
+      keywords: derivedKeywords.length > 0 ? derivedKeywords : data.stackTags,
       date: getTodayIsoDate(),
       draft: data.draftMode,
       views: 0,

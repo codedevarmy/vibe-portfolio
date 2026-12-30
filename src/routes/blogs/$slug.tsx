@@ -17,10 +17,13 @@ export const Route = createFileRoute('/blogs/$slug')({
       };
     }
 
+    const previewImage = loaderData.cover || loaderData.ogImage;
+
     return {
       meta: [
         { title: loaderData.seoTitle },
         { name: 'description', content: loaderData.seoDescription },
+        { name: 'keywords', content: loaderData.keywords.join(', ') },
         { name: 'author', content: loaderData.author },
         { property: 'og:title', content: loaderData.seoTitle },
         { property: 'og:description', content: loaderData.seoDescription },
@@ -28,12 +31,11 @@ export const Route = createFileRoute('/blogs/$slug')({
         { property: 'article:published_time', content: loaderData.date },
         { property: 'article:modified_time', content: loaderData.lastModified },
         { property: 'article:author', content: loaderData.author },
-        ...(loaderData.ogImage
-          ? [{ property: 'og:image', content: loaderData.ogImage }]
-          : []),
+        ...(previewImage ? [{ property: 'og:image', content: previewImage }] : []),
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: loaderData.seoTitle },
         { name: 'twitter:description', content: loaderData.seoDescription },
+        ...(previewImage ? [{ name: 'twitter:image', content: previewImage }] : []),
       ],
     };
   },

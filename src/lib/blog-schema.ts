@@ -26,6 +26,7 @@ export const blogFrontmatterSchema = z.object({
   kicker: z.string().min(2),
   categoryLabel: z.string().min(2),
   topics: z.array(z.enum(TOPIC_VALUES)).min(1, 'At least one topic is required'),
+  keywords: z.array(z.string().min(1)).min(1, 'At least one keyword is required'),
   date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD format for SEO consistency'),
@@ -38,6 +39,7 @@ export const blogFrontmatterSchema = z.object({
   author: z.string().default('Abhijit Karmakar'),
   repoUrl: z.string().url().optional(),
   repoLabel: z.string().optional(),
+  cover: z.string().optional(),
   ogImage: z.string().optional(),
   hasSmartWealthPreview: z.boolean().default(false),
   nextSlug: z.string().optional(),
@@ -120,6 +122,11 @@ export const generatedArticleSchema = z.object({
     .min(1)
     .max(3)
     .describe('1 to 3 matching topic slugs strictly from: genai, nextjs, a11y, backend'),
+  keywords: z
+    .array(z.string().min(1))
+    .min(3)
+    .max(10)
+    .describe('3 to 8 concise SEO keywords and search phrases for the article <meta name="keywords"> tag'),
   readTime: z
     .string()
     .describe('Estimated reading time formatted like "6 min read"'),
@@ -178,6 +185,10 @@ export function serializeMdxFile(frontmatter: BlogFrontmatter, content: string):
   for (const topic of frontmatter.topics) {
     lines.push(`  - ${topic}`);
   }
+  lines.push('keywords:');
+  for (const keyword of frontmatter.keywords) {
+    lines.push(`  - ${JSON.stringify(keyword)}`);
+  }
   lines.push(`date: ${JSON.stringify(frontmatter.date)}`);
   lines.push(`draft: ${frontmatter.draft ? 'true' : 'false'}`);
   if (frontmatter.readTime) {
@@ -196,6 +207,9 @@ export function serializeMdxFile(frontmatter: BlogFrontmatter, content: string):
   }
   if (frontmatter.repoLabel) {
     lines.push(`repoLabel: ${JSON.stringify(frontmatter.repoLabel)}`);
+  }
+  if (frontmatter.cover) {
+    lines.push(`cover: ${JSON.stringify(frontmatter.cover)}`);
   }
   if (frontmatter.ogImage) {
     lines.push(`ogImage: ${JSON.stringify(frontmatter.ogImage)}`);
@@ -254,6 +268,9 @@ kicker: "ENGINEERING NOTE"
 categoryLabel: "ENGINEERING"
 topics:
   - genai
+keywords:
+  - TypeScript
+  - Web Development
 date: ""
 draft: true
 readTime: ""
@@ -263,6 +280,7 @@ stackTags:
   - TypeScript
 footerTags: "TypeScript · Web"
 author: "Abhijit Karmakar"
+cover: ""
 hasSmartWealthPreview: false
 ---`;
 

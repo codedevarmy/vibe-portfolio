@@ -337,6 +337,10 @@ export const generateArticleDraftFn = createServerFn({ method: 'POST' })
       kicker: generated.kicker.trim().toUpperCase(),
       categoryLabel: generated.categoryLabel.trim().toUpperCase(),
       topics: generated.topics,
+      keywords:
+        generated.keywords.map((k) => k.trim()).filter(Boolean).length > 0
+          ? generated.keywords.map((k) => k.trim()).filter(Boolean)
+          : generated.stackTags.map((t) => t.trim()).filter(Boolean),
       date: getTodayIsoDate(),
       draft: data.draftByDefault,
       readTime: generated.readTime.trim() || undefined,

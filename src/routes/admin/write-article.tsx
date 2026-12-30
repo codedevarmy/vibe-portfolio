@@ -893,10 +893,16 @@ function WriteArticlePage() {
                     type="button"
                     variant="outline"
                     onClick={() => setFrontmatterTemplate(savedTemplateSnapshot)}
+                    disabled={isSavingConfig || frontmatterTemplate === savedTemplateSnapshot}
                   >
                     Reset
                   </Button>
                 </div>
+                <p className="text-[11px] text-muted-foreground">
+                  {frontmatterTemplate !== savedTemplateSnapshot
+                    ? 'Unsaved edits — Save Template persists to PostgreSQL; Reset reverts to the last saved DB template.'
+                    : 'Synced with PostgreSQL (no localStorage). Use Load Default Schema to insert the latest content-collections.ts keys.'}
+                </p>
               </Field>
 
               {/* Focus hint */}
