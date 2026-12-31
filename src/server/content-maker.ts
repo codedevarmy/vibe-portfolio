@@ -1211,6 +1211,96 @@ export const deleteDraftFn = createServerFn({ method: 'POST' })
     return { deletedId: existing.id };
   });
 
+const generateSeoSummaryInputSchema = z.object({
+  draftId: z.string().trim().min(1),
+  titleOverride: z.string().trim().max(200).optional(),
+  contentOverride: z.string().trim().max(40000).optional(),
+  model: z.string().optional(),
+});
+
+const seoSummaryResponseSchema = z.object({
+  seoSummary: z
+    .string()
+    .trim()
+    .min(50)
+    .max(200)
+    .describe(
+      'One concise, compelling SEO meta description strictly between 120 and 155 characters. No quotes, no hashtags, no markdown.'
+    ),
+});
+
+function trimToSeoLimit(text: string, maxChars = 160): string {
+  const cleaned = text
+    .replace(/^["'`]+|["'`]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned.length <= maxChars) return cleaned;
+  const sliced = cleaned.slice(0, maxChars - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const base = lastSpace > 80 ? sliced.slice(0, lastSpace) : sliced;
+  return `${base.replace(/[,:;.\s-]+$/, '')}.`;
+}
+
+export const generateSeoSummaryFn = createServerFn({ method: 'POST' })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => generateSeoSummaryInputSchema.parse(input))
+  .handler(async ({ context, data }): Promise<{ seoSummary: string; charCount: number }> => {
+    const existing = await prisma.draft.findFirst({
+      where: { id: data.draftId, userId: context.user.id },
+      select: {
+        id: true,
+        title: true,
+        content: true,
+        language: true,
+        targetKeywords: true,
+      },
+    });
+    if (!existing) {
+      throw new Error('Draft not found.');
+    }
+
+    const title = data.titleOverride || existing.title;
+    const content = (data.contentOverride || existing.content).trim();
+    if (!content) {
+      throw new Error('The draft has no content to summarize yet.');
+    }
+
+    const selectedModel = resolveGeminiModel(data.model);
+    const adapter = getGeminiTextAdapter(selectedModel);
+    const languageDirective = getLanguagePromptDirective(existing.language);
+
+    const prompt = [
+      `Article Title: ${title}`,
+      existing.targetKeywords
+        ? `Target SEO Keywords (weave 1–2 naturally if they fit): ${existing.targetKeywords}`
+        : null,
+      '',
+      'Write one concise, high-click-through SEO meta description and card summary for this article.',
+      '- Strictly between 120 and 155 characters (hard max: 160 characters).',
+      '- Lead with concrete reader value and key technical topics from the draft.',
+      '- Plain text only: no quotes, no markdown, no emojis, no hashtags.',
+      '',
+      'Draft Content:',
+      content.slice(0, 12000),
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const result = await chat({
+      adapter,
+      systemPrompts: [
+        'You are a senior technical SEO editor writing Google SERP meta descriptions under 160 characters.',
+        languageDirective,
+      ],
+      messages: [{ role: 'user', content: prompt }],
+      threadId: `seo-summary-${existing.id}-${randomUUID()}`,
+      outputSchema: seoSummaryResponseSchema,
+    });
+
+    const seoSummary = trimToSeoLimit(result.seoSummary, 160);
+    return { seoSummary, charCount: seoSummary.length };
+  });
+
 const exportDraftInputSchema = z.object({
   draftId: z.string().trim().min(1),
   slug: blogSlugSchema,

@@ -43,6 +43,13 @@ import {
 import { Field, FieldDescription, FieldLabel } from '@/src/components/ui/field';
 import { Input } from '@/src/components/ui/input';
 import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupText,
+  InputGroupTextarea,
+} from '@/src/components/ui/input-group';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -57,6 +64,7 @@ import { TOPIC_VALUES, slugifyTopic, type TopicValue } from '@/src/lib/blog-sche
 import {
   deleteDraftFn,
   exportDraftToMdxFn,
+  generateSeoSummaryFn,
   getContentMakerMetaFn,
   listDraftsFn,
   refineDraftFn,
@@ -120,6 +128,8 @@ function MyDraftPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isRefining, setIsRefining] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -139,6 +149,7 @@ function MyDraftPage() {
       setContentInput(activeDraft.content);
       setRevisionIndex(Math.max(0, activeDraft.revisions.length - 1));
       setExportSlug(activeDraft.slug || slugifyTopic(activeDraft.title));
+      setSummaryError(null);
     }
   }, [activeDraft?.id]);
 
@@ -216,6 +227,29 @@ function MyDraftPage() {
       });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : 'Unable to delete draft.');
+    }
+  }
+
+  async function handleGenerateSeoSummary() {
+    if (!activeDraft) return;
+    setSummaryError(null);
+    setIsGeneratingSummary(true);
+    try {
+      const result = await generateSeoSummaryFn({
+        data: {
+          draftId: activeDraft.id,
+          titleOverride: titleInput.trim() || activeDraft.title,
+          contentOverride: contentInput.trim() || activeDraft.content,
+          model: selectedModel,
+        },
+      });
+      setExportSummary(result.seoSummary);
+    } catch (err) {
+      setSummaryError(
+        err instanceof Error ? err.message : 'Unable to generate SEO summary right now.'
+      );
+    } finally {
+      setIsGeneratingSummary(false);
     }
   }
 
@@ -446,13 +480,54 @@ function MyDraftPage() {
                           </Field>
                           <Field>
                             <FieldLabel htmlFor="exp-summary">Summary / SEO description</FieldLabel>
-                            <Textarea
-                              id="exp-summary"
-                              rows={2}
-                              placeholder="One concise sentence summarizing this article..."
-                              value={exportSummary}
-                              onChange={(e) => setExportSummary(e.target.value)}
-                            />
+                            <InputGroup>
+                              <InputGroupTextarea
+                                id="exp-summary"
+                                rows={3}
+                                maxLength={160}
+                                placeholder="Write a concise SEO summary (120–160 characters) or generate one from this draft..."
+                                value={exportSummary}
+                                onChange={(e) => setExportSummary(e.target.value)}
+                                disabled={isGeneratingSummary || isExporting}
+                              />
+                              <InputGroupAddon
+                                align="block-end"
+                                className="justify-between border-t border-border/60"
+                              >
+                                <InputGroupText className="font-mono text-[11px] tabular-nums">
+                                  {exportSummary.trim().length}/160 chars
+                                  {exportSummary.trim().length >= 120 &&
+                                  exportSummary.trim().length <= 160
+                                    ? ' · Optimal'
+                                    : exportSummary.trim().length > 0 &&
+                                        exportSummary.trim().length < 120
+                                      ? ' · Short'
+                                      : ''}
+                                </InputGroupText>
+                                <InputGroupButton
+                                  size="xs"
+                                  variant="secondary"
+                                  onClick={() => void handleGenerateSeoSummary()}
+                                  disabled={isGeneratingSummary || isExporting}
+                                  aria-label="Generate concise SEO summary from draft"
+                                >
+                                  {isGeneratingSummary ? (
+                                    <Spinner className="size-3.5" />
+                                  ) : (
+                                    <Sparkles className="size-3.5" />
+                                  )}
+                                  <span>
+                                    {isGeneratingSummary ? 'Generating...' : 'Generate SEO Summary'}
+                                  </span>
+                                </InputGroupButton>
+                              </InputGroupAddon>
+                            </InputGroup>
+                            {summaryError && (
+                              <p className="text-xs text-destructive">{summaryError}</p>
+                            )}
+                            <FieldDescription>
+                              Google SERP meta description standard: aim for 120–160 characters.
+                            </FieldDescription>
                           </Field>
                           <Field>
                             <FieldLabel htmlFor="exp-tags">Stack tags (comma-separated)</FieldLabel>
