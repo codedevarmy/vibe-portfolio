@@ -72,6 +72,12 @@ import {
   type SerializedDraft,
 } from '@/src/server/content-maker';
 
+import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
+
 const searchSchema = z.object({
   draftId: z.string().optional(),
 });
@@ -88,6 +94,9 @@ export const Route = createFileRoute('/admin/my-draft')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: MyDraftPage,
 });
 

@@ -58,6 +58,12 @@ import {
   type SerializedInterview,
 } from '@/src/server/content-maker';
 
+import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
+
 export const Route = createFileRoute('/admin/get-interviewed')({
   loader: async () => {
     const [meta, interviews] = await Promise.all([
@@ -72,6 +78,9 @@ export const Route = createFileRoute('/admin/get-interviewed')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: GetInterviewedPage,
 });
 

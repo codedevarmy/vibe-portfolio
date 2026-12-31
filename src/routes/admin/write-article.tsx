@@ -84,6 +84,12 @@ import {
   type SerializedWriterAgent,
 } from '@/src/server/content-maker';
 
+import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
+
 const searchSchema = z.object({
   interviewId: z.string().optional(),
 });
@@ -106,6 +112,9 @@ export const Route = createFileRoute('/admin/write-article')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: WriteArticlePage,
 });
 

@@ -64,6 +64,7 @@ export function Header() {
         <div className="flex items-center gap-4 sm:gap-6">
           <Link
             to="/"
+            viewTransition
             className="flex items-center gap-2 whitespace-nowrap shrink-0"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" aria-hidden="true" />
@@ -82,6 +83,7 @@ export function Header() {
                 <Link
                   to={item.to}
                   aria-current={item.active ? 'page' : undefined}
+                  viewTransition
                 >
                   {item.label}
                 </Link>

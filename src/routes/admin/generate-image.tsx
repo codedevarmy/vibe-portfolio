@@ -53,6 +53,11 @@ import {
   TraceTitle,
 } from '@/src/components/ui/trace';
 import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
+import {
   generateBlogImageFn,
   getStudioStatusFn,
   listLocalBlogsFn,
@@ -76,6 +81,9 @@ export const Route = createFileRoute('/admin/generate-image')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: GenerateImagePage,
 });
 

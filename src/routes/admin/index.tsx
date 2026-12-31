@@ -1,4 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
+import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
 import { ChartAreaInteractive } from '@/src/components/admin/chart-area-interactive';
 import { DataTable } from '@/src/components/admin/data-table';
 import { SectionCards } from '@/src/components/admin/section-cards';
@@ -11,6 +16,9 @@ export const Route = createFileRoute('/admin/')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: AdminDashboardPage,
 });
 

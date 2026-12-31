@@ -1,6 +1,11 @@
 import type { CSSProperties } from 'react';
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 import { AdminErrorBoundary } from '@/src/components/admin/admin-error-boundary';
+import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminRootPending,
+} from '@/src/components/admin/admin-pending';
 import { AppSidebar } from '@/src/components/admin/app-sidebar';
 import { SiteHeader } from '@/src/components/admin/site-header';
 import { SidebarInset, SidebarProvider } from '@/src/components/ui/sidebar';
@@ -22,6 +27,9 @@ export const Route = createFileRoute('/admin')({
   head: () => ({
     meta: [{ name: 'robots', content: 'noindex, nofollow' }],
   }),
+  pendingComponent: AdminRootPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: AdminLayout,
   errorComponent: AdminErrorBoundary,
 });

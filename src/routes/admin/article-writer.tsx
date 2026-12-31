@@ -92,6 +92,11 @@ import {
   type TopicValue,
 } from '@/src/lib/blog-schema';
 import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
+import {
   generateArticleDraftFn,
   generateClarifyingQuestionsFn,
   getStudioStatusFn,
@@ -106,6 +111,9 @@ export const Route = createFileRoute('/admin/article-writer')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: ArticleWriterPage,
 });
 

@@ -58,6 +58,12 @@ import {
   type VoiceProfileEntry,
 } from '@/src/server/content-maker';
 
+import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
+
 export const Route = createFileRoute('/admin/generate-voice')({
   loader: async () => {
     const [meta, voices] = await Promise.all([
@@ -72,6 +78,9 @@ export const Route = createFileRoute('/admin/generate-voice')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: GenerateVoicePage,
 });
 

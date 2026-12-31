@@ -24,6 +24,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/src/components/ui/card';
+import {
+  ADMIN_PENDING_MIN_MS,
+  ADMIN_PENDING_MS,
+  AdminPending,
+} from '@/src/components/admin/admin-pending';
 import { Spinner } from '@/src/components/ui/spinner';
 import { authClient } from '../../lib/auth-client';
 
@@ -34,6 +39,9 @@ export const Route = createFileRoute('/admin/stats')({
       { name: 'robots', content: 'noindex, nofollow' },
     ],
   }),
+  pendingComponent: AdminPending,
+  pendingMs: ADMIN_PENDING_MS,
+  pendingMinMs: ADMIN_PENDING_MIN_MS,
   component: AdminStatsPage,
 });
 

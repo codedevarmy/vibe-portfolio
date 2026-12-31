@@ -68,7 +68,7 @@ export function NavMain({ items }: { items: AdminNavItem[] }) {
                       {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
                           <SidebarMenuSubButton asChild isActive={subItem.active}>
-                            <Link to={subItem.to}>
+                            <Link to={subItem.to} viewTransition>
                               <span>{subItem.title}</span>
                             </Link>
                           </SidebarMenuSubButton>
@@ -81,7 +81,7 @@ export function NavMain({ items }: { items: AdminNavItem[] }) {
             ) : (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton asChild tooltip={item.title} isActive={item.active}>
-                  <Link to={item.to ?? "/admin"}>
+                  <Link to={item.to ?? "/admin"} viewTransition>
                     {item.icon}
                     <span>{item.title}</span>
                   </Link>
