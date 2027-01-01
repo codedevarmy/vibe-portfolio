@@ -71,7 +71,6 @@ export function BrowserAIToolbar() {
                 value={selectedModelId}
                 onValueChange={setSelectedModelId}
                 disabled={isLoading || isGenerating}
-                position="popper"
               >
                 <SelectTrigger
                   id="browser-ai-global-model"
@@ -81,7 +80,7 @@ export function BrowserAIToolbar() {
                     {selectedModel.id}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent className="max-h-80">
+                <SelectContent position="popper" className="max-h-80">
                   {MODEL_GROUPS.map((group, groupIndex) => {
                     const items = SUPPORTED_MODELS.filter(
                       (m) => m.category === group.category

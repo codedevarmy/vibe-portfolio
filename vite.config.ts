@@ -10,6 +10,22 @@ export default defineConfig(() => {
   return {
     plugins: [
       contentCollections(),
+      {
+        name: 'stub-optional-aspect-flare',
+        enforce: 'pre',
+        resolveId(id: string) {
+          if (id === '@aspect/flare') {
+            return '\0virtual:aspect-flare';
+          }
+          return null;
+        },
+        load(id: string) {
+          if (id === '\0virtual:aspect-flare') {
+            return 'throw new Error("Optional package @aspect/flare is not installed.");';
+          }
+          return null;
+        },
+      },
       tanstackStart(),
       react(),
       tailwindcss(),
