@@ -23,7 +23,23 @@ export function SiteHeader() {
               ? "Article Writer"
               : pathname.startsWith("/admin/generate-image")
                 ? "Generate Image"
-                : "Dashboard"
+                : pathname.startsWith("/admin/browser-ai/text-generation")
+                  ? "Text Generation"
+                  : pathname.startsWith("/admin/browser-ai/speech-recognition")
+                    ? "Speech Recognition"
+                    : pathname.startsWith("/admin/browser-ai/text-to-speech")
+                      ? "Text-to-Speech"
+                      : pathname.startsWith("/admin/browser-ai/feature-extraction")
+                        ? "Feature Extraction"
+                        : pathname.startsWith("/admin/browser-ai/translation")
+                          ? "Translation"
+                          : pathname.startsWith("/admin/browser-ai/text-classification")
+                            ? "Text Classification"
+                            : pathname.startsWith("/admin/browser-ai/question-answering")
+                              ? "Question Answering"
+                              : pathname.startsWith("/admin/browser-ai")
+                                ? "Browser AI"
+                                : "Dashboard"
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

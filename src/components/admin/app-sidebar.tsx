@@ -14,6 +14,7 @@ import {
 import {
   IconArrowLeft,
   IconChartBar,
+  IconCpu,
   IconDashboard,
   IconInnerShadowTop,
   IconPencilPlus,
@@ -83,6 +84,55 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       to: "/admin/generate-image",
       icon: <IconPhotoSpark />,
       active: pathname.startsWith("/admin/generate-image"),
+    },
+    {
+      title: "Browser AI",
+      icon: <IconCpu />,
+      active: pathname.startsWith("/admin/browser-ai"),
+      items: [
+        {
+          title: "Overview",
+          to: "/admin/browser-ai",
+          active:
+            pathname === "/admin/browser-ai" ||
+            pathname === "/admin/browser-ai/",
+        },
+        {
+          title: "Text Generation",
+          to: "/admin/browser-ai/text-generation",
+          active: pathname.startsWith("/admin/browser-ai/text-generation"),
+        },
+        {
+          title: "Speech Recognition",
+          to: "/admin/browser-ai/speech-recognition",
+          active: pathname.startsWith("/admin/browser-ai/speech-recognition"),
+        },
+        {
+          title: "Text-to-Speech",
+          to: "/admin/browser-ai/text-to-speech",
+          active: pathname.startsWith("/admin/browser-ai/text-to-speech"),
+        },
+        {
+          title: "Feature Extraction",
+          to: "/admin/browser-ai/feature-extraction",
+          active: pathname.startsWith("/admin/browser-ai/feature-extraction"),
+        },
+        {
+          title: "Translation",
+          to: "/admin/browser-ai/translation",
+          active: pathname.startsWith("/admin/browser-ai/translation"),
+        },
+        {
+          title: "Text Classification",
+          to: "/admin/browser-ai/text-classification",
+          active: pathname.startsWith("/admin/browser-ai/text-classification"),
+        },
+        {
+          title: "Question Answering",
+          to: "/admin/browser-ai/question-answering",
+          active: pathname.startsWith("/admin/browser-ai/question-answering"),
+        },
+      ],
     },
     {
       title: "Stats",

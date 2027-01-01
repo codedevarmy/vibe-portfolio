@@ -9,6 +9,7 @@ import {
 import { AppSidebar } from '@/src/components/admin/app-sidebar';
 import { SiteHeader } from '@/src/components/admin/site-header';
 import { SidebarInset, SidebarProvider } from '@/src/components/ui/sidebar';
+import { BrowserAIProvider } from '@/src/context/BrowserAIContext';
 import { getAdminAuthStatusFn } from '../server/auth';
 
 export const Route = createFileRoute('/admin')({
@@ -38,26 +39,28 @@ function AdminLayout() {
   const { authStatus } = Route.useRouteContext();
 
   return (
-    <SidebarProvider
-      style={
-        {
-          '--sidebar-width': 'calc(var(--spacing) * 72)',
-          '--header-height': 'calc(var(--spacing) * 12)',
-        } as CSSProperties
-      }
-    >
-      <AppSidebar
-        variant="inset"
-        user={{
-          name: authStatus.user.name,
-          email: authStatus.user.email,
-          avatar: authStatus.user.image,
-        }}
-      />
-      <SidebarInset>
-        <SiteHeader />
-        <Outlet />
-      </SidebarInset>
-    </SidebarProvider>
+    <BrowserAIProvider>
+      <SidebarProvider
+        style={
+          {
+            '--sidebar-width': 'calc(var(--spacing) * 72)',
+            '--header-height': 'calc(var(--spacing) * 12)',
+          } as CSSProperties
+        }
+      >
+        <AppSidebar
+          variant="inset"
+          user={{
+            name: authStatus.user.name,
+            email: authStatus.user.email,
+            avatar: authStatus.user.image,
+          }}
+        />
+        <SidebarInset>
+          <SiteHeader />
+          <Outlet />
+        </SidebarInset>
+      </SidebarProvider>
+    </BrowserAIProvider>
   );
 }

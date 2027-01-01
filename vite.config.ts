@@ -43,14 +43,25 @@ export default defineConfig(() => {
         'react',
         'react-dom',
         'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
         'lucide-react',
+        'radix-ui',
+        '@tabler/icons-react',
         '@tanstack/react-router',
+        '@browserai/browserai',
       ],
+      exclude: ['@aspect/flare'],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
         '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    build: {
+      rolldownOptions: {
+        external: ['@aspect/flare'],
       },
     },
     server: {
